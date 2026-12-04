@@ -32,6 +32,8 @@ button:focus-visible,.champ:focus-visible{outline:2px solid var(--gold);outline-
 #hud{position:absolute;top:0;left:0;right:0;z-index:30;height:calc(var(--hud) + var(--sat));padding:var(--sat) max(10px,var(--sar)) 0 max(10px,var(--sal));
   display:flex;align-items:center;gap:8px;background:linear-gradient(rgba(5,8,7,.92),rgba(5,8,7,.55) 70%,rgba(5,8,7,0));transition:opacity .4s,transform .4s}
 .m-titre #hud,.m-origine #hud{opacity:0;pointer-events:none;transform:translateY(-12px)}
+/* G-05 : bouton caméra translucide, sans texte, seulement en combat */
+.hud-cam{display:none}.m-combat #hud>.hud-cam{display:inline-flex;background:rgba(12,16,14,.32);border-color:rgba(233,226,207,.18);opacity:.82}.m-combat #hud>.hud-cam:hover{opacity:1}
 .hud-b{height:38px;border-radius:19px;border:1px solid var(--line2);background:var(--verre);display:inline-flex;align-items:center;gap:8px;padding:0 10px 0 4px;color:var(--fg);position:relative;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .hud-b.rond{width:38px;padding:0;justify-content:center;flex:none}
 .hud-b:hover{border-color:var(--gold)}.hud-b:active{transform:scale(.96)}
@@ -68,6 +70,7 @@ button:focus-visible,.champ:focus-visible{outline:2px solid var(--gold);outline-
 #portrait.vu{opacity:1;transform:none}
 #portrait .cadre{position:relative;border-radius:10px;padding:5px;background:linear-gradient(145deg,#f1d9a0,#8a6a2c 45%,#d9b867 70%,#5e4718);box-shadow:0 14px 40px rgba(0,0,0,.6)}
 #portrait img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;background:#14161d;box-shadow:0 0 0 1px #0009 inset}
+#portrait img.entre{position:absolute;left:5px;top:5px;width:calc(100% - 10px);opacity:0;transition:opacity .35s ease-in-out}#portrait img.entre.vu{opacity:1}
 #portrait .humeur{position:absolute;left:50%;bottom:-11px;transform:translateX(-50%);white-space:nowrap;font-family:var(--mono);font-size:.64rem;letter-spacing:.1em;text-transform:uppercase;background:#0e1512;border:1px solid #7d6532;color:var(--gold);padding:2px 9px;border-radius:10px}
 
 /* ---------- panneau du récit ---------- */
@@ -338,7 +341,8 @@ table.cmp td{padding:6px 12px 6px 0;border-top:1px solid var(--line);white-space
 /* téléphone couché (E-05) : la scène occupe toute la largeur. En haut, les deux plaques et, entre elles, ce que prépare
    l'adversaire ; en bas, le journal à gauche et les commandes à droite. Le HUD se réduit au menu (et à la caméra). */
 .f-bas.m-combat{--rsv:46px}
-.f-bas.m-combat #hud{height:auto;padding-top:max(6px,var(--sat));background:none;pointer-events:none;gap:6px;justify-content:flex-end}
+.f-bas.m-combat #hud{height:auto;padding-top:max(6px,var(--sat));background:none;pointer-events:none;gap:6px;flex-direction:column;align-items:flex-end;justify-content:flex-start}
+.f-bas.m-combat #hud>.hud-cam{order:2}
 .f-bas.m-combat #hud>*{display:none}
 .f-bas.m-combat #hud>[data-ui=menu],.f-bas.m-combat #hud>.hud-cam{display:inline-flex;pointer-events:auto;width:36px;height:36px}
 .f-bas #c-duel{top:max(6px,var(--sat));left:max(8px,var(--sal));right:calc(max(8px,var(--sar)) + var(--rsv));grid-template-columns:1fr auto 1fr;gap:7px;max-width:none;align-items:stretch}

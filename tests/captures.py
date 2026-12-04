@@ -3,6 +3,7 @@
 #   vues : liste séparée par des virgules parmi tel2, tel3, ordi, hd, tel169, pc (par défaut : les quatre premières)
 #   scènes : filtre facultatif (sous-chaîne du nom de scène)
 # Variable QUALITE=fixe : coupe la qualité adaptative (comparaison de la définition seule).
+# Variable CAMERA=profil|heros34|ennemi34|anime : mode de caméra des combats (G-05) ; le nom des fichiers le reprend.
 # Écrit aussi mesures.json : définition de la toile et temps d'image (médiane, 95e centile) par scène.
 import asyncio, json, os, sys, pathlib
 from playwright.async_api import async_playwright
@@ -14,6 +15,8 @@ VUES = {"tel2": (844, 390, 2), "tel3": (844, 390, 3), "ordi": (1440, 900, 2), "h
 CHOIX = sys.argv[3].split(",") if len(sys.argv) > 3 and sys.argv[3] else ["tel2", "tel3", "ordi", "hd"]
 FILTRE = sys.argv[4] if len(sys.argv) > 4 else ""
 QUALITE = os.environ.get("QUALITE", "auto")  # QUALITE=fixe : pas de qualité adaptative
+CAMERA = os.environ.get("CAMERA", "")
+SUFFIXE = "" if CAMERA in ("", "profil") else "-" + CAMERA
 
 # (nom, code à exécuter, attente en ms). Les combats passent par les fonctions du moteur.
 PREP = "S.niv=Math.max(S.niv,24); S.pv=pvMax(); S.moment=0; S.lieu='village';"
@@ -44,13 +47,13 @@ async def scene(pg, nom, js, attente, vue, mesures):
           const c=document.getElementById('toile'); res({toile:[c.width,c.height], ratio:+VG.scene.ratio.toFixed(2), dpr:devicePixelRatio,
             mediane:+t[20].toFixed(1), p95:+t[37].toFixed(1), scene:S.scene.t, camera:(VG.reglages.get('camera')||'profil')}); } };
         requestAnimationFrame(f); })""")
-    mesures[f"{vue}/{nom}"] = m
-    await pg.screenshot(path=f"{OUT}{vue}-{nom}.png")
+    mesures[f"{vue}/{nom}{SUFFIXE}"] = m
+    await pg.screenshot(path=f"{OUT}{vue}-{nom}{SUFFIXE}.png")
     # en combat : une capture au milieu d'un échange (élan du héros)
     if m["scene"] == "combat":
-        await pg.evaluate("()=>VG.main.action('c-att')")
+        await pg.evaluate("()=>{ VG.main.action('c-att'); }")  # sans attendre la fin du tour
         await pg.wait_for_timeout(260)
-        await pg.screenshot(path=f"{OUT}{vue}-{nom}-echange.png")
+        await pg.screenshot(path=f"{OUT}{vue}-{nom}{SUFFIXE}-echange.png")
         for _ in range(40):
             if not await pg.evaluate("()=>VG.combat.actif()"):
                 break
@@ -71,8 +74,13 @@ async def main():
             await pg.goto(URL)
             await pg.wait_for_timeout(1000)
             await pg.evaluate("()=>{ localStorage.clear(); }")
+            reg = {}
             if QUALITE != "auto":  # qualité figée : on compare la définition sans l'adaptation (le rendu logiciel de ce banc est lent)
-                await pg.evaluate(f"()=>{{ localStorage.setItem('valdren-graphique-reglages', JSON.stringify({{qualite:'{QUALITE}'}})); }}")
+                reg["qualite"] = QUALITE
+            if CAMERA:
+                reg["camera"] = CAMERA
+            if reg:
+                await pg.evaluate("r=>{ localStorage.setItem('valdren-graphique-reglages', JSON.stringify(r)); }", reg)
                 await pg.reload(); await pg.wait_for_timeout(1000)
             await pg.click('#t-btns [data-ui="nouvelle"]')
             await pg.wait_for_timeout(500)
@@ -91,7 +99,7 @@ async def main():
                 print(vue, "erreurs de page :", errs[:5])
             await ctx.close()
         await b.close()
-    with open(OUT + "mesures.json", "w", encoding="utf-8") as f:
+    with open(OUT + f"mesures{SUFFIXE}.json", "w", encoding="utf-8") as f:
         json.dump(mesures, f, ensure_ascii=False, indent=1)
 
 asyncio.run(main())

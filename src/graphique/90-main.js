@@ -93,7 +93,8 @@ VG.main = (() => {
       case "son": R.set("son", !R.get("son")); VG.son.jouer("clic"); if (!R.get("son")) VG.son.stopAmb(); ui.menu(true); break;
       case "musique": R.set("musique", !R.get("musique")); if (R.get("musique")) VG.son.ambiance(nuit() ? "nuit" : "dehors"); else VG.son.stopAmb(); ui.menu(true); break;
       case "vitesse": { const v = R.get("vitesse"); R.set("vitesse", v >= 2.4 ? 1 : v >= 1.4 ? 2.5 : 1.6); ui.menu(true); break; }
-      case "mouvement": R.set("mouvement", !R.get("mouvement")); ui.menu(true); break;
+      case "mouvement": R.set("mouvement", !R.get("mouvement")); if (VG.combat.courant) VG.combat.camera(true); ui.menu(true); break;
+      case "camera": VG.combat.camera(); ui.camBouton(); break;
       case "titre": ui.menu(false); versTitre(); break;
       case "rejouer": if (await ui.confirmer("Recommencer la partie ?", "Recommencer")) { ui.menu(false); const av = avant(); MOTEUR_action("rejouer"); enJeu = true; apres(av, "rejouer"); } else ui.menu(false); break;
       case "continuer": entrer(); break;

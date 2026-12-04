@@ -60,12 +60,42 @@ VG.K = {
   QUALITE_ATTENTE_MAX: 120,
   // E-05 · combat : la zone de la scène s'agrandit en cours de combat si l'interface libère au moins cette part de la hauteur
   ZONE_GAIN: .06,
+  // G-03 · fluidité (avec « mouvement » coupé : pas de fondu, pas de respiration, caméra fixe)
+  FONDU_DECOR: .5,         // fondu enchaîné entre deux décors, en secondes (0,42 s en v0.9.6.4)
+  FONDU_PORTRAIT: .35,     // fondu du portrait quand l'expression ou la personne change, en secondes
+  POSTURE_MS: 260,         // passage d'une posture durable à une autre (garde, coup lourd préparé, sommeil du dragon…), en ms
+  TOUCHE_MS: 360,          // sursaut d'un personnage touché, d'un seul tenant, en ms
+  // G-05 · caméras de combat : profil, trois quarts côté héros, trois quarts côté adversaire, animée
+  CAM_MODES: ["profil", "heros34", "ennemi34", "anime"],
+  CAM34_K_AVANT: 1.22,     // trois quarts : échelle du combattant au premier plan
+  CAM34_K_FOND: .8,        // … du combattant en retrait
+  CAM34_Y_AVANT: 2.2,      // … décalage vertical du premier plan, en unités de scène (plus bas, plus près)
+  CAM34_Y_FOND: -3,        // … du fond (plus haut, plus loin)
+  CAM34_U_AVANT: .04,      // … le premier plan s'écarte vers son bord (part de la largeur)
+  CAM34_U_FOND: .05,       // … le fond se rapproche du centre
+  CAM34_TOURNE: .9,        // … le premier plan est un peu tassé en largeur : il paraît tourné vers nous
+  CAM34_PROF_AVANT: 1.1,   // … parallaxe du premier plan (0,75 pour tous en profil)
+  CAM34_PROF_FOND: .45,    // … parallaxe du fond
+  CAM34_SUITE: .5,         // … les alliés et les figurants suivent leur camp à moitié
+  CAM_TRANSITION: 3.2,     // vitesse du passage d'un cadrage à l'autre (par seconde ; plus haut = plus vif)
+  CAM_Z_REPOS: 1.06,       // animée : zoom entre les tours
+  CAM_Z_ELAN: 1.28,        // animée : rapproché sur l'attaquant à l'élan (borné pour que les combattants restent dans la zone libre)
+  CAM_Z_IMPACT: 1.1,       // animée : recul à l'impact
+  CAM_Z_LARGE: 1,          // animée : plan large aux tours de lecture
+  CAM_VERS_CIBLE: .3,      // animée : à l'élan, la visée glisse de l'attaquant vers sa cible de cette part
+  CAM_V_ELAN: 7,           // animée : vitesses de la caméra (par seconde), à l'élan…
+  CAM_V_IMPACT: 4,         // … à l'impact…
+  CAM_V_LARGE: 2.5,        // … vers le plan large…
+  CAM_V_REPOS: 1.6,        // … et entre les tours
+  CAM_TRAVELLING: .035,    // animée : amplitude du travelling entre les tours (part de la largeur de la zone)
+  CAM_TRAVELLING_S: 11,    // … durée d'un aller-retour, en secondes
+  CAM_MARGE: 8,            // marge gardée entre un combattant et le bord de la zone libre, en pixels CSS
 };
 
 // Réglages du joueur (son, vitesse des combats, qualité), gardés à part de la sauvegarde du moteur.
 VG.reglages = (() => {
   const CLE = "valdren-graphique-reglages";
-  const def = { son: true, musique: true, vitesse: 1, qualite: "auto", mouvement: true };
+  const def = { son: true, musique: true, vitesse: 1, qualite: "auto", mouvement: true, camera: "profil" };
   let r = Object.assign({}, def);
   try { Object.assign(r, JSON.parse(localStorage.getItem(CLE)) || {}); } catch (e) {}
   if (typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches) r.mouvement = false;

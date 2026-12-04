@@ -2,7 +2,7 @@
 // ce module met le duel en scène. Chaque ligne du journal de combat devient un geste : un élan, un coup,
 // une parade, une esquive, un souffle de flammes, avec ses chiffres, ses étincelles et ses sons.
 VG.combat = (() => {
-  const { clamp, lerp, smooth, easeOut, easeIn } = VG.u, P = VG.gfx.PAL, ic = n => `<svg class="ic"><use href="#i-${n}"/></svg>`;
+  const { clamp, lerp, smooth, easeOut, easeIn, easeInOut } = VG.u, P = VG.gfx.PAL, ic = n => `<svg class="ic"><use href="#i-${n}"/></svg>`;
   let courant = null, aff = { h: 0, e: 0 }, joue = false, accel = false, heros = null, enn = null, allies = [], figurants = [], journal = [];
   const SC = () => VG.scene, FX = () => VG.scene.FX;
 
@@ -14,8 +14,12 @@ VG.combat = (() => {
   requestAnimationFrame(t => { dernier = t; tic(t); });
   const anim = (o, k, a, ms, ease = smooth, delai = 0) => new Promise(res => tw.push({ o, k, a, ms, ease, t: -delai, res, de: null }));
   const pause = ms => new Promise(res => tw.push({ o: null, ms, t: 0, ease: x => x, res }));
-  // aller-retour (0 → a → 0)
-  const elan = async (o, k, a, aller, retour, delai = 0) => { await anim(o, k, a, aller, easeOut, delai); await anim(o, k, 0, retour, smooth); };
+  // G-03 : vers une valeur, en remplaçant l'animation en cours sur la même clé (une posture ne saute plus d'un tour à l'autre)
+  // (toujours : même avec « mouvement » coupé, pour ce qui renseigne le joueur, comme le sursaut d'un coup reçu)
+  function vers(o, k, v, ms = VG.K.POSTURE_MS, ease = smooth, toujours = false) { for (let i = tw.length - 1; i >= 0; i--) if (tw[i].o === o && tw[i].k === k) { const a = tw.splice(i, 1)[0]; a.res(); }
+    if (Math.abs((o[k] || 0) - v) < .01 || (!toujours && !VG.reglages.get("mouvement"))) { o[k] = v; return Promise.resolve(); } return anim(o, k, v, ms, ease); }
+  // aller-retour (0 → a → 0) ; G-03 : le retour a une entrée et une sortie douces
+  const elan = async (o, k, a, aller, retour, delai = 0, courbe = easeOut) => { await anim(o, k, a, aller, courbe, delai); await anim(o, k, 0, retour, easeInOut); };
 
   // ---------- qui est qui ----------
   function decorPour(c) { const k = c.kind, n = (c.nom || "").toLowerCase();
@@ -45,10 +49,11 @@ VG.combat = (() => {
     L.push({ nom: h.nom, cle: "heros", opts: h.opts, u: ia ? .3 : .26, sens: 1, plan: 2, k: 1.25 });
     es.slice(1, 1 + (c.escorte ? c.escorte.length : es.length - 1)).forEach((e, i) => L.push({ nom: e.nom, cle: "fig" + i, opts: e.opts || {}, u: i ? .57 : .86, sens: -1, k: 1.08, plan: -1 - i, yDec: -1.5 - i }));
     L.push({ nom: es[0].nom, cle: "ennemi", opts: es[0].opts || {}, u: es.length > 1 ? .7 : .73, sens: -1, plan: 1, k: 1.25 });
+    bases = {}; L.forEach(d => { bases[d.cle] = { u: d.u, k: d.k || 1, plan: d.plan || 0, yDec: d.yDec || 0 }; });
     cadrer(); const A = SC().poser(L); heros = A.find(a => a.cle === "heros"); enn = A.find(a => a.cle === "ennemi"); allies = A.filter(a => a.cle.startsWith("allie")); figurants = A.filter(a => a.cle.startsWith("fig"));
     L.forEach(d => { if (d.allie != null) A.find(a => a.cle === d.cle).allieIdx = d.allie; });
     [heros, enn].concat(allies, figurants).forEach(a => { a.dx = 0; a.dy = 0; a.st = {}; });
-    posture(c); VG.son.ambiance(c.kind === "dragon" ? "antre" : c.kind === "assaut" || c.kind === "raid" ? "bataille" : S.moment ? "nuit" : "dehors");
+    posture(c, true); cadrage(true); viserCam("repos"); VG.son.ambiance(c.kind === "dragon" ? "antre" : c.kind === "assaut" || c.kind === "raid" ? "bataille" : S.moment ? "nuit" : "dehors");
     if (c.tour === 0 && !c.vu) { c.vu = true; annonceDuel(c); } }
   // Zone de la scène en combat : ce que les plaques, le journal et les commandes laissent libre. Elle ne change pendant un combat que si
   // l'interface empiète dessus (on la réduit aussitôt) ou si elle libère beaucoup de place : on évite de repeindre le décor à chaque tour.
@@ -60,10 +65,11 @@ VG.combat = (() => {
   function annonceDuel(c) { const d = document.createElement("div"); d.className = "duel-annonce"; d.innerHTML = `<span>${esc(lieuNom(c))}</span><b>${esc(c.nom)}</b><i>${c.kind === "morghal" ? "force inconnue" : "niveau " + c.niv}</i>`; VG.ui.el("combat-ui").appendChild(d); setTimeout(() => d.remove(), 2300);
     VG.son.jouer(c.kind === "dragon" || c.kind === "morghal" ? "rugir" : "annonce"); if (enn) { enn.dx = 26; anim(enn, "dx", 0, 700, easeOut); } }
   // posture durable de l'adversaire : ce qu'il prépare se voit sur son corps
-  function posture(c) { if (!enn) return; const st = enn.st, vu = c.kind !== "dragon" && tellVisible(c) && c.pv > 0;
-    st.charge = vu && c.intent === "lourd" ? 1 : 0; st.garde = vu && c.intent === "garde" ? 1 : 0;
-    if (c.kind === "dragon") { st.dort = c.endormi ? 1 : 0; st.blesse = c.blesse ? 1 : 0; st.recule = c.choix === "recule" ? 1 : 0; st.chute = c.choix === "grace" ? .75 : 0; st.charge = c.humeur === "colere" || c.humeur === "accule" ? .5 : 0; }
-    if (c.kind === "morghal") st.phase2 = c.phase2 ? 1 : 0;
+  function posture(c, net) { if (!enn) return; const st = enn.st, vu = c.kind !== "dragon" && tellVisible(c) && c.pv > 0, P = {};
+    P.charge = vu && c.intent === "lourd" ? 1 : 0; P.garde = vu && c.intent === "garde" ? 1 : 0;
+    if (c.kind === "dragon") { P.dort = c.endormi ? 1 : 0; P.blesse = c.blesse ? 1 : 0; P.recule = c.choix === "recule" ? 1 : 0; P.chute = c.choix === "grace" ? .75 : 0; P.charge = c.humeur === "colere" || c.humeur === "accule" ? .5 : 0; }
+    if (c.kind === "morghal") P.phase2 = c.phase2 ? 1 : 0;
+    for (const k in P) { if (net) st[k] = P[k]; else vers(st, k, P[k]); }
     (c.escorte || []).forEach((e, i) => { const f = figurants[i]; if (f && e.etat === "mort" && !f.st.chute) anim(f.st, "chute", 1, 600); }); }
 
   const lieuNom = c => c.kind === "dragon" ? "Crête de cendre" : c.kind === "varek" ? (c.final ? "Valdren · la charge" : "Fort de Varek") : c.kind === "geolier" ? "Fort de Varek · les cellules" : c.kind === "traque" ? "Chemin de Valdren" : c.kind === "raid" ? "Valdren · le raid" : c.kind === "assaut" ? (c.final ? "Valdren · bataille du Gué" : "Fort de Varek · l'assaut") : c.kind === "morghal" ? "Bois profond" : c.kind === "guilde" ? "Contrat de rang " + RANGS[c.rang].k : c.kind === "rival" ? "Duel nocturne" : c.kind === "sicaire" ? "Ruelle du Gué" : SECTEURS[c.secteur] ? SECTEURS[c.secteur].nom : "Combat";
@@ -114,7 +120,7 @@ VG.combat = (() => {
   const dist = () => (enn.bx - heros.bx) / SC().B.U;
   const tete = a => SC().ancre(a, "tete"), coeur = a => SC().ancre(a, "coeur");
   function frappeSur(cible, dmg, max, o = {}) { const [x, y] = coeur(cible), k = clamp(dmg / Math.max(1, max), .04, 1), gros = k > .22;
-    cible.flash = 1; cible.flashCol = o.col || "#ffffff"; anim(cible.st, "touche", 1, 90, easeOut).then(() => anim(cible.st, "touche", 0, 300));
+    cible.flash = 1; cible.flashCol = o.col || "#ffffff"; cible.st.touche = 0; vers(cible.st, "touche", 1, VG.K.TOUCHE_MS, x => x, true).then(() => { if (cible.st.touche >= 1) cible.st.touche = 0; });
     elan(cible, "dx", (cible === heros ? -1 : 1) * (2 + k * 9), 80, 260);
     FX().gerbe(x, y, o.gerbe || (cible === heros ? "#ff9d7a" : P.feu), gros ? 20 : 11, .7 + k * 1.2);
     const [tx, ty] = tete(cible); FX().texte(tx, ty, String(dmg), o.txt || (cible === heros ? "#ff8c74" : "#fff3c9"), .8 + k * 1.3);
@@ -123,43 +129,68 @@ VG.combat = (() => {
   async function geste(b, c, i) { ecrireJournal(i + 1); const U = SC().B.U, pm = pvMax(), arc = heros.arc;
     switch (b.type) {
       case "hAtt": { const cib = b.esc != null && figurants[b.esc] ? figurants[b.esc] : enn, eE = cib !== enn ? (c.escorte || [])[b.esc] : null, [ex, ey] = coeur(cib), rapide = b.suite;
+        if (!rapide) viserCam("elan", heros, cib);
         if (arc) { VG.son.jouer("fleche"); anim(heros.st, "tir", 1, rapide ? 200 : 360, x => x).then(() => { heros.st.tir = 0; }); await pause(rapide ? 120 : 230); const [hx, hy] = coeur(heros); await new Promise(r => FX().trait(hx + 6 * U, hy - 3 * U, ex, ey, "#e9e2cf", .13, r)); }
-        else { const D = dist() * .5; anim(heros.st, "att", 1, rapide ? 240 : 430, x => x).then(() => { heros.st.att = 0; }); if (!rapide) { anim(heros, "dx", D, 190, easeIn, 60).then(() => anim(heros, "dx", 0, 300, smooth, 150)); await pause(215); } else await pause(110);
+        else { const D = dist() * .5; anim(heros.st, "att", 1, rapide ? 240 : 430, x => x).then(() => { heros.st.att = 0; }); if (!rapide) { anim(heros, "dx", D, 190, easeInOut, 60).then(() => anim(heros, "dx", 0, 300, easeInOut, 150)); await pause(215); } else await pause(110);
           VG.son.jouer(b.glisse ? "parade" : "lame"); FX().taille(ex, ey - 2 * U, 1, "#fff6dc", S.arme === "dague" ? .7 : 1.05); }
-        if (!eE) { aff.e = Math.max(0, aff.e - b.dmg); jauges(c); } if (b.glisse) { FX().parade(ex, ey, -1); const [tx, ty] = tete(cib); FX().texte(tx, ty, String(b.dmg), "#c9d6dc", .7); SC().secouer(.2); } else { const mx = eE ? eE.pvMax : c.pvMax; frappeSur(cib, b.dmg, mx); VG.son.jouer(b.dmg / mx > .22 ? "lourd" : "coup"); }
+        viserCam("impact"); if (!eE) { aff.e = Math.max(0, aff.e - b.dmg); jauges(c); } if (b.glisse) { FX().parade(ex, ey, -1); const [tx, ty] = tete(cib); FX().texte(tx, ty, String(b.dmg), "#c9d6dc", .7); SC().secouer(.2); } else { const mx = eE ? eE.pvMax : c.pvMax; frappeSur(cib, b.dmg, mx); VG.son.jouer(b.dmg / mx > .22 ? "lourd" : "coup"); }
         await pause(rapide ? 170 : 400); break; }
-      case "braise": { const [hx, hy] = SC().ancre(heros, "bouche"), [ex, ey] = coeur(enn); VG.son.jouer("feu"); anim(heros.st, "charge", 1, 200); FX().flammes(hx, hy, ex, ey, .75); SC().eclair(P.feu2, .18); await pause(520); anim(heros.st, "charge", 0, 200); break; }
+      case "braise": { const [hx, hy] = SC().ancre(heros, "bouche"), [ex, ey] = coeur(enn); viserCam("impact"); VG.son.jouer("feu"); anim(heros.st, "charge", 1, 200); FX().flammes(hx, hy, ex, ey, .75); SC().eclair(P.feu2, .18); await pause(520); anim(heros.st, "charge", 0, 200); break; }
       case "hGarde": VG.son.jouer("clic"); await anim(heros.st, "garde", 1, 180); await pause(160); break;
       case "hPret": VG.son.jouer("clic"); anim(heros.st, "garde", .35, 160); await pause(260); break;
-      case "obs": { const [x, y] = tete(enn); VG.son.jouer("regard"); FX().regard(x, y); await pause(620); break; }
-      case "arme": { const h = spriteHeros(), L = SC().acteurs.map(a => ({ nom: a.cle === "heros" ? h.nom : a.nom, cle: a.cle, opts: a.cle === "heros" ? h.opts : JSON.parse(a.sig), u: a.u, sens: a.sens, k: a.k, plan: a.plan, yDec: a.yDec, st: a.st }));
-        const A = SC().poser(L); heros = A.find(a => a.cle === "heros"); heros.alpha = .4; VG.son.jouer("lame"); await pause(260); break; }
+      case "obs": { const [x, y] = tete(enn); viserCam("large"); VG.son.jouer("regard"); FX().regard(x, y); await pause(620); break; }
+      case "arme": { const h = spriteHeros(), L = SC().acteurs.map(a => { const b = bases[a.cle] || a; return { nom: a.cle === "heros" ? h.nom : a.nom, cle: a.cle, opts: a.cle === "heros" ? h.opts : JSON.parse(a.sig), u: b.u, sens: a.sens, k: b.k, plan: b.plan, yDec: b.yDec, st: a.st }; });
+        const A = SC().poser(L); heros = A.find(a => a.cle === "heros"); heros.alpha = .4; cadrage(false); VG.son.jouer("lame"); await pause(260); break; }
       case "fuiteRatee": await elan(heros, "dx", -12, 200, 260); break;
       case "eGarde": VG.son.jouer("clic"); await anim(enn.st, "garde", 1, 220); await pause(300); break;
       case "ePare": VG.son.jouer("parade"); anim(enn.st, "garde", 1, 120); await pause(120); break;
-      case "eCri": { const [x, y] = tete(enn); VG.son.jouer("rugir"); enn.st.dort = 0; FX().onde(x, y, P.braise, 1.6); SC().secouer(1.2); await pause(700); break; }
-      case "eTexte": await pause(520); break;
-      case "eAtt": { const [hx, hy] = coeur(heros), dr = c.kind === "dragon", A = b.esc != null && figurants[b.esc] ? figurants[b.esc] : enn;
+      case "eCri": { const [x, y] = tete(enn); viserCam("elan", enn, heros); VG.son.jouer("rugir"); enn.st.dort = 0; FX().onde(x, y, P.braise, 1.6); SC().secouer(1.2); await pause(700); break; }
+      case "eTexte": viserCam("large"); await pause(520); break;
+      case "eAtt": { const [hx, hy] = coeur(heros), dr = c.kind === "dragon", A = b.esc != null && figurants[b.esc] ? figurants[b.esc] : enn; viserCam("elan", A, heros);
         if (dr && b.flammes) { VG.son.jouer("feu"); await anim(enn.st, "souffle", 1, 260); const [bx, by] = SC().ancre(enn, "bouche"); FX().flammes(bx, by, hx, hy, .85); SC().eclair(P.feu2, .16); await pause(330); }
-        else { const D = -dist() * (A.humain ? .5 : .34); A.st.charge = 0; anim(A.st, "att", 1, 460, x => x).then(() => { A.st.att = 0; }); anim(A, "dx", D, 200, easeIn, 70).then(() => anim(A, "dx", 0, 320, smooth, 140)); await pause(240); FX().taille(hx, hy - 2 * U, -1, b.lourd ? "#ffc9a0" : "#f3f6ff", b.lourd ? 1.35 : 1); }
-        aff.h = Math.max(0, aff.h - b.dmg); jauges(c);
+        else { const D = -dist() * (A.humain ? .5 : .34); A.st.charge = 0; anim(A.st, "att", 1, 460, x => x).then(() => { A.st.att = 0; }); anim(A, "dx", D, 200, easeInOut, 70).then(() => anim(A, "dx", 0, 320, easeInOut, 140)); await pause(240); FX().taille(hx, hy - 2 * U, -1, b.lourd ? "#ffc9a0" : "#f3f6ff", b.lourd ? 1.35 : 1); }
+        viserCam("impact"); aff.h = Math.max(0, aff.h - b.dmg); jauges(c);
         if (b.couvert) { VG.son.jouer("parade"); FX().parade(hx + 3 * U, hy, 1); const [tx, ty] = tete(heros); FX().texte(tx, ty, String(b.dmg), "#bcd7ea", .75); FX().texte(tx, ty - 5 * U, "Paré", P.acier, .55); SC().secouer(.35); elan(heros, "dx", -3, 70, 200); }
         else { frappeSur(heros, b.dmg, pm, { col: b.flammes ? "#ffb35a" : "#ffffff" }); VG.son.jouer(b.brise ? "brise" : b.lourd || b.dmg / pm > .25 ? "lourd" : "coup"); const [tx, ty] = tete(heros); if (b.brise) FX().texte(tx, ty - 6 * U, "Garde brisée", P.bad, .55); else if (b.feinte) FX().texte(tx, ty - 6 * U, "Feinte !", P.nuit, .55); anim(heros.st, "garde", 0, 120); }
         if (dr && b.flammes) { await pause(300); anim(enn.st, "souffle", 0, 300); }
         await pause(430); break; }
       case "poisonH": { const [x, y] = coeur(heros); VG.son.jouer("poison"); FX().miasme(x, y, "#6fae8a"); aff.h = Math.max(0, aff.h - b.dmg); jauges(c); const [tx, ty] = tete(heros); FX().texte(tx, ty, String(b.dmg), "#9fd6b4", .7); heros.flash = .5; heros.flashCol = "#3f8a66"; await pause(520); break; }
-      case "hEsq": { const D = -dist() * (enn.humain ? .45 : .3); VG.son.jouer("esquive"); if (!/distance|manque/.test(b.txt) || true) { anim(enn.st, "att", 1, 420, x => x).then(() => { enn.st.att = 0; }); anim(enn, "dx", D, 190, easeIn, 40).then(() => anim(enn, "dx", 0, 300, smooth, 120)); }
-        anim(heros.st, "esq", 1, 520, x => x).then(() => { heros.st.esq = 0; }); elan(heros, "dx", -13, 200, 330, 60); await pause(240); const [tx, ty] = tete(heros); FX().texte(tx, ty, "Esquive !", P.acier, .62); VG.son.jouer("rate"); anim(heros.st, "garde", 0, 120); await pause(420); break; }
-      case "soin": { const [x, y] = SC().ancre(heros, "coeur"); VG.son.jouer("soin"); FX().soin(x, SC().B.sol); aff.h = Math.min(pm, aff.h + b.soin); jauges(c); const [tx, ty] = tete(heros); FX().texte(tx, ty, "+" + b.soin, P.ok, .9); await pause(650); break; }
+      case "hEsq": { const D = -dist() * (enn.humain ? .45 : .3); viserCam("elan", enn, heros); VG.son.jouer("esquive"); if (!/distance|manque/.test(b.txt) || true) { anim(enn.st, "att", 1, 420, x => x).then(() => { enn.st.att = 0; }); anim(enn, "dx", D, 190, easeInOut, 40).then(() => anim(enn, "dx", 0, 300, easeInOut, 120)); }
+        anim(heros.st, "esq", 1, 520, x => x).then(() => { heros.st.esq = 0; }); elan(heros, "dx", -13, 200, 330, 60, easeInOut); await pause(240); viserCam("impact"); const [tx, ty] = tete(heros); FX().texte(tx, ty, "Esquive !", P.acier, .62); VG.son.jouer("rate"); anim(heros.st, "garde", 0, 120); await pause(420); break; }
+      case "soin": { const [x, y] = SC().ancre(heros, "coeur"); viserCam("large"); VG.son.jouer("soin"); FX().soin(x, SC().B.sol); aff.h = Math.min(pm, aff.h + b.soin); jauges(c); const [tx, ty] = tete(heros); FX().texte(tx, ty, "+" + b.soin, P.ok, .9); await pause(650); break; }
       case "dot": { const [x, y] = coeur(enn); VG.son.jouer("poison"); FX().miasme(x, y); aff.e = Math.max(0, aff.e - b.dmg); jauges(c); const [tx, ty] = tete(enn); FX().texte(tx, ty, String(b.dmg), "#a6e3b8", .7); enn.flash = .5; enn.flashCol = "#3f8a66"; await pause(480); break; }
       case "coupe": { const [tx, ty] = tete(enn); FX().texte(tx, ty - 4 * U, "Feinte coupée", P.ok, .55); await pause(140); break; }
       case "bon": { const [x, y] = coeur(heros); FX().onde(x, y, P.ok, .5); VG.son.jouer("regard"); await pause(560); break; }
-      case "aAtt": { const al = allies.filter(a => a.allieIdx === b.qui)[0] || allies[0], cib = b.esc != null && figurants[b.esc] ? figurants[b.esc] : enn, eE = cib !== enn ? (c.escorte || [])[b.esc] : null, [ex, ey] = coeur(cib); if (al) { const D = (cib.bx - al.bx) / U * .55; anim(al.st, "att", 1, 380, x => x).then(() => { al.st.att = 0; }); anim(al, "dx", D, 170, easeIn, 30).then(() => anim(al, "dx", 0, 280, smooth, 110)); await pause(190); }
-        VG.son.jouer("coup"); FX().taille(ex, ey, 1, "#cfe6f5", .75); if (!eE) { aff.e = Math.max(0, aff.e - b.dmg); jauges(c); } frappeSur(cib, b.dmg, eE ? eE.pvMax : c.pvMax, { txt: "#bfe1f5" }); await pause(al ? 330 : 240); break; }
+      case "aAtt": { const al = allies.filter(a => a.allieIdx === b.qui)[0] || allies[0], cib = b.esc != null && figurants[b.esc] ? figurants[b.esc] : enn, eE = cib !== enn ? (c.escorte || [])[b.esc] : null, [ex, ey] = coeur(cib); if (al) { viserCam("elan", al, cib); const D = (cib.bx - al.bx) / U * .55; anim(al.st, "att", 1, 380, x => x).then(() => { al.st.att = 0; }); anim(al, "dx", D, 170, easeInOut, 30).then(() => anim(al, "dx", 0, 280, easeInOut, 110)); await pause(190); }
+        viserCam("impact"); VG.son.jouer("coup"); FX().taille(ex, ey, 1, "#cfe6f5", .75); if (!eE) { aff.e = Math.max(0, aff.e - b.dmg); jauges(c); } frappeSur(cib, b.dmg, eE ? eE.pvMax : c.pvMax, { txt: "#bfe1f5" }); await pause(al ? 330 : 240); break; }
       case "escMort": { const f = figurants[b.esc]; if (f) { VG.son.jouer("tomber"); anim(f.st, "chute", 1, 650); } await pause(420); break; }
-      case "annonce": { const [x, y] = tete(enn); VG.son.jouer("annonce"); if (/lourd|ramasse ses appuis/.test(b.txt)) anim(enn.st, "charge", 1, 260); else if (/garde/.test(b.txt)) anim(enn.st, "garde", 1, 260); FX().onde(x, y, P.mid, .55); if (/recule|s'affaisse|fend/.test(b.txt)) { posture(c); SC().secouer(.6); } await pause(620); break; }
+      case "annonce": { const [x, y] = tete(enn); viserCam("large"); VG.son.jouer("annonce"); if (/lourd|ramasse ses appuis/.test(b.txt)) anim(enn.st, "charge", 1, 260); else if (/garde/.test(b.txt)) anim(enn.st, "garde", 1, 260); FX().onde(x, y, P.mid, .55); if (/recule|s'affaisse|fend/.test(b.txt)) { posture(c); SC().secouer(.6); } await pause(620); break; }
       default: await pause(Math.min(900, 380 + b.txt.length * 5));
     } }
+
+  // ---------- G-05 · caméras ----------
+  // Le mode vient de VG.reglages (pas de la sauvegarde). Profil : le cadrage d'origine. Trois quarts : un camp au premier plan,
+  // plus grand, plus bas et un peu tourné ; l'autre en retrait, plus petit et plus haut ; parallaxe différente pour chacun.
+  // Animée : la caméra suit l'action (voir viserCam). La scène garde toujours les combattants dans la zone libre.
+  let bases = {};
+  const modeCam = () => { const m = VG.reglages.get("camera"); return VG.K.CAM_MODES.includes(m) ? m : "profil"; };
+  function cadrage(net) { const K = VG.K, m = modeCam(), devant = m === "heros34" ? "h" : m === "ennemi34" ? "e" : null;
+    for (const a of SC().acteurs) { const b = bases[a.cle]; if (!b) continue; const camp = a.cle === "heros" || a.cle.startsWith("allie") ? "h" : "e", chef = a === heros || a === enn,
+        part = chef ? 1 : K.CAM34_SUITE, dehors = camp === "h" ? -1 : 1; let c = { u: 0, k: 1, y: 0, tourne: 1, prof: .75 }; a.plan = b.plan;
+      if (devant && camp === devant) c = { u: chef ? dehors * K.CAM34_U_AVANT : 0, k: lerp(1, K.CAM34_K_AVANT, part), y: K.CAM34_Y_AVANT * part, tourne: chef ? K.CAM34_TOURNE : 1, prof: lerp(.75, K.CAM34_PROF_AVANT, part) };
+      else if (devant) { c = { u: chef ? -dehors * K.CAM34_U_FOND : 0, k: lerp(1, K.CAM34_K_FOND, part), y: K.CAM34_Y_FOND * part, tourne: 1, prof: lerp(.75, K.CAM34_PROF_FOND, part) }; a.plan = b.plan - 10; }
+      a.camC = c; if (net || !a.cam) a.cam = Object.assign({}, c); }
+    SC().placer(); }
+  // animée : où regarde la caméra. quoi : repos (entre les tours, petit travelling), large (tours de lecture), elan (rapproché sur
+  // l'attaquant a, qui regarde vers b), impact (recul, les deux combattants). Rien en profil, en trois quarts ou avec « mouvement » coupé.
+  function viserCam(quoi, a, b) { const K = VG.K; if (modeCam() !== "anime" || !VG.reglages.get("mouvement") || !heros || !enn) { SC().viser(null); return; }
+    const [hx, hy] = coeur(heros), [ex, ey] = coeur(enn), mx = (hx + ex) / 2, my = (hy + ey) / 2, v = vit(), duel = [heros, enn];
+    if (quoi === "elan" && a) { const [ax, ay] = coeur(a), [bx, by] = b ? coeur(b) : [ax, ay]; return SC().viser({ z: K.CAM_Z_ELAN, x: lerp(ax, bx, K.CAM_VERS_CIBLE), y: lerp(ay, by, .5), v: K.CAM_V_ELAN * v, garder: [a] }); }
+    if (quoi === "impact") return SC().viser({ z: K.CAM_Z_IMPACT, x: mx, y: my, v: K.CAM_V_IMPACT * v, garder: duel });
+    if (quoi === "large") return SC().viser({ z: K.CAM_Z_LARGE, x: mx, y: my, v: K.CAM_V_LARGE * v, garder: duel });
+    SC().viser({ z: K.CAM_Z_REPOS, x: mx, y: my, v: K.CAM_V_REPOS, garder: duel, derive: K.CAM_TRAVELLING }); }
+  // bouton caméra : le mode suivant (garder : réapplique le mode courant, par exemple quand « mouvement » change)
+  function camera(garder) { const M = VG.K.CAM_MODES, m = garder ? modeCam() : M[(M.indexOf(modeCam()) + 1) % M.length]; VG.reglages.set("camera", m); if (courant) { cadrage(false); viserCam(joue ? "large" : "repos"); } return m; }
 
   // a : action « c-… ». Fait jouer le moteur, puis raconte le tour.
   async function jouer(a) { if (joue) { accel = true; return; } if (!a) return; const c = S.scene.c; if (!c) return; const avant = { h: S.pv, e: c.pv, arme: S.arme }, av = VG.main.avant();
@@ -170,7 +201,7 @@ VG.combat = (() => {
     try { for (let i = 0; i < G.length; i++) await geste(G[i], c, i); } catch (e) { console.error(e); }
     // fin du tour : on relâche les postures
     anim(heros.st, "garde", 0, 160); heros.st.esq = 0; enn.st.att = 0; if (!fini) { aff.h = S.pv; aff.e = c.pv; }
-    if (fini) await denouement(c, a, avant);
+    viserCam(fini ? "large" : "repos"); if (fini) await denouement(c, a, avant);
     joue = false; accel = false; VG.main.apres(av, a); }
 
   async function denouement(c, a, avant) { const t = S.scene.t, sc = S.scene;
@@ -182,9 +213,9 @@ VG.combat = (() => {
     await pause(350); }
 
   // après le combat : on garde les personnages en scène pour l'écran d'issue
-  function quitter() { courant = null; joue = false; }
+  function quitter() { courant = null; joue = false; SC().viser(null); }
   const actif = () => joue;
 
-  return { rendre, jouer, entrer, quitter, actif, decorPour, cadrer, get courant() { return courant; }, spriteHeros };
+  return { rendre, jouer, entrer, quitter, actif, decorPour, cadrer, camera, modeCam, get courant() { return courant; }, spriteHeros };
 })();
 

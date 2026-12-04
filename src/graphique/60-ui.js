@@ -5,7 +5,7 @@ VG.ui = (() => {
   // E-06 : écart entre le portrait et les alertes (px CSS) ; en deçà de cette largeur, les alertes passent au-dessus et le portrait descend.
   const ESPACE_PORTRAIT = 10, LARGEUR_MIN_ALERTE = 200;
 
-  function init() { jeu = el("jeu"); format(); addEventListener("resize", () => { clearTimeout(init.t); init.t = setTimeout(() => { format(); const f = document.activeElement; if (f && f.matches && f.matches("input,textarea")) return; if (VG.main.enJeu) VG.main.rendre({ garder: true }); else VG.main.versTitre(); }, 120); }); }
+  function init() { jeu = el("jeu"); format(); camBouton(); addEventListener("resize", () => { clearTimeout(init.t); init.t = setTimeout(() => { format(); const f = document.activeElement; if (f && f.matches && f.matches("input,textarea")) return; if (VG.main.enJeu) VG.main.rendre({ garder: true }); else VG.main.versTitre(); }, 120); }); }
   // Format d'écran : portrait (téléphone tenu droit), paysage ; « bas » = paysage de faible hauteur (téléphone couché).
   function format() { const w = innerWidth, h = innerHeight, portrait = w < h * .95 || w < 600; jeu.classList.toggle("f-portrait", portrait); jeu.classList.toggle("f-paysage", !portrait); jeu.classList.toggle("f-bas", !portrait && h < 540); return portrait; }
   const portrait = () => jeu.classList.contains("f-portrait");
@@ -33,7 +33,14 @@ VG.ui = (() => {
   function hisser(racine) { const p = racine && racine.querySelector(".withp .portrait"), img = p && p.querySelector("img"), box = el("portrait");
     if (!img) { box.classList.remove("vu"); degager(null); return; }
     p.parentNode.classList.add("hisse"); const lib = (p.querySelector("span") || {}).textContent || "";
-    if (box.dataset.src !== img.src) { box.innerHTML = `<div class="cadre"><img alt="${escA(img.alt || "")}" src="${img.src}">${lib ? `<span class="humeur">${esc(lib)}</span>` : ""}</div>`; box.dataset.src = img.src; }
+    const cadre = box.querySelector(".cadre"), ancien = cadre && cadre.querySelector("img:last-of-type");
+    if (box.dataset.src !== img.src && ancien && box.classList.contains("vu") && VG.reglages.get("mouvement")) {
+      // G-03 : la nouvelle expression se pose en fondu sur l'ancienne, puis l'ancienne s'en va
+      const n = new Image(); n.alt = img.alt || ""; n.src = img.src; n.className = "entre"; n.style.transitionDuration = VG.K.FONDU_PORTRAIT + "s"; ancien.after(n); box.dataset.src = img.src;
+      requestAnimationFrame(() => requestAnimationFrame(() => n.classList.add("vu")));
+      setTimeout(() => { while (n.previousElementSibling && n.previousElementSibling.tagName === "IMG") n.previousElementSibling.remove(); n.className = ""; n.style.transitionDuration = ""; }, VG.K.FONDU_PORTRAIT * 1000 + 80);
+      let h = cadre.querySelector(".humeur"); if (lib && !h) { h = document.createElement("span"); h.className = "humeur"; cadre.appendChild(h); } if (h) { if (lib) h.textContent = lib; else h.remove(); } }
+    else if (box.dataset.src !== img.src) { box.innerHTML = `<div class="cadre"><img alt="${escA(img.alt || "")}" src="${img.src}">${lib ? `<span class="humeur">${esc(lib)}</span>` : ""}</div>`; box.dataset.src = img.src; }
     else { const h = box.querySelector(".humeur"); if (h) h.textContent = lib; }
     box.classList.add("vu"); placerPortrait(); }
   function placerPortrait() { const box = el("portrait"), st = box.style, hudH = el("hud").getBoundingClientRect().height;
@@ -81,6 +88,11 @@ VG.ui = (() => {
       else { const f = document.exitFullscreen || document.webkitExitFullscreen; if (f && pleinActif()) f.call(document); } } catch (e) {}
     return true; }
 
+  // G-05 : le bouton caméra montre le mode courant par son icône (aucun texte visible ; nom pour les lecteurs d'écran)
+  const CAM_NOMS = { profil: "profil", heros34: "trois quarts, côté héros", ennemi34: "trois quarts, côté adversaire", anime: "animée" };
+  function camBouton() { const b = document.querySelector(".hud-cam"); if (!b) return; const m = VG.K.CAM_MODES.includes(VG.reglages.get("camera")) ? VG.reglages.get("camera") : "profil";
+    b.setAttribute("aria-label", "Caméra : " + CAM_NOMS[m]); b.querySelector("use").setAttribute("href", "#i-cam-" + (m === "heros34" ? "heros" : m === "ennemi34" ? "ennemi" : m)); }
+
   // ---------- menu ----------
   function menu(ouvert) { const m = el("menu"); if (!ouvert) { m.hidden = true; return; } const R = VG.reglages, v = R.get("vitesse");
     const b = (a, t, d, icone) => `<button class="act" data-ui="${a}"><span class="t">${t}</span><span class="d">${d}</span>${ic(icone)}</button>`;
@@ -89,7 +101,7 @@ VG.ui = (() => {
       ${b("son", "Sons : " + (R.get("son") ? "activés" : "coupés"), "Bruitages des combats et de l'interface.", R.get("son") ? "son" : "muet")}
       ${b("musique", "Ambiance : " + (R.get("musique") ? "activée" : "coupée"), "Le vent des lieux traversés.", R.get("musique") ? "son" : "muet")}
       ${b("vitesse", "Vitesse des combats : " + (v >= 2.4 ? "rapide" : v >= 1.4 ? "soutenue" : "posée"), "Durée des animations entre deux décisions. On peut aussi toucher l'écran pour accélérer.", "vite")}
-      ${b("mouvement", "Mouvements de caméra : " + (R.get("mouvement") ? "oui" : "non"), "Secousses et parallaxe.", "oeil")}
+      ${b("mouvement", "Mouvements de caméra : " + (R.get("mouvement") ? "oui" : "non"), "Secousses, parallaxe, caméra animée, fondus et respiration des personnages.", "oeil")}
       ${S.origine && !S.fin ? b("titre", "Écran-titre", "La partie est sauvegardée automatiquement.", "maison") : ""}
       ${b("rejouer", "Recommencer la partie", "Efface la partie en cours et revient au choix de l'origine.", "recommencer")}
       <button class="btn" data-ui="menu-fermer">Reprendre</button>
@@ -103,7 +115,7 @@ VG.ui = (() => {
   function confirmer(texte, oui, non) { const m = el("menu"); m.innerHTML = `<div class="menu-b"><h2>${esc(texte)}</h2><div class="row"><button class="btn" data-ui="conf-oui">${esc(oui)}</button><button class="btn ghost" data-ui="conf-non">${esc(non || "Annuler")}</button></div></div>`; m.hidden = false;
     return new Promise(res => { confirmer.res = res; }); }
 
-  return { init, format, portrait, mode, get modeCourant() { return modeCourant; }, hud, volets, voletOuvert, panneau, hisser, placerPortrait, cacherPortrait, cartouche, zone, toast, passage, pleinEcran, pleinActif, menu, titre, confirmer, ic, el,
+  return { init, camBouton, format, portrait, mode, get modeCourant() { return modeCourant; }, hud, volets, voletOuvert, panneau, hisser, placerPortrait, cacherPortrait, cartouche, zone, toast, passage, pleinEcran, pleinActif, menu, titre, confirmer, ic, el,
     marquerLog() { vuLog = S.log.length; } };
 })();
 
