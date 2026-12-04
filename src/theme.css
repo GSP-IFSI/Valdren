@@ -15,7 +15,7 @@
 [hidden]{display:none!important}
 html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);overscroll-behavior:none;-webkit-text-size-adjust:100%}
 body{font-family:var(--body);color:var(--fg);font-size:15px;line-height:1.48;-webkit-tap-highlight-color:transparent}
-#jeu{position:fixed;inset:0;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+#jeu{position:fixed;inset:0;overflow:hidden;overflow:clip;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 #toile{position:absolute;inset:0;width:100%;height:100%;display:block;background:#0b100e}
 #vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 42%,rgba(0,0,0,0) 52%,rgba(0,0,0,.5) 100%)}
 h1,h2,h3{font-family:var(--display);font-weight:500;margin:0;text-wrap:balance;letter-spacing:.005em}

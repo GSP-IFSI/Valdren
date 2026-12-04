@@ -37,6 +37,13 @@ const SEUILS=[30,55,80];
 const FORET_SEUIL=6, DOMINE=.7;
 // v02 : rejoue les règles de combat et de niveaux de la v0.2 (mesure de référence).
 const K={rip:2,ripG:2.5,blk:.5,blkG:.3,lu:1.25,alea:.15,chefPv:1.15,attJ:10,pvJ:60,v02:false};
+// J-03 · Attaques spéciales : paramètres en test, exposés ici sans changer les valeurs (l'équilibre des trois armes est dans ARMES).
+// seuil : part des PV sous laquelle un coup désespéré se libère ; recharge : tours sous le seuil pour une charge de plus ; charges : maximum ;
+// bonusXp : prime d'XP d'une victoire par un coup désespéré ; proba : chances des coups d'opportunité (flèche insolente, charge au bouclier).
+const SPECIAL={seuil:.3,recharge:3,charges:2,bonusXp:.1,
+  epee:{mult:2,engourdi:2},dague:{coups:[5,7],mult:.4},arc:{coups:[4,6],mult:.45},
+  proba:{flecheInsolente:.12,chargeBouclier:.12}};
+const pctTexte=x=>Math.round(x*100)+" %";
 const VAREK=[
   {niv:22,prep:"Aucune préparation. Il ne sait pas que vous existez."},
   {niv:26,prep:"Sentinelles doublées."},
@@ -623,8 +630,8 @@ function fait(k){ if(S.faits.includes(k)) return 0; S.faits.push(k); S.pend.push
 function gainT(k,n){ if(K.v02) return; const f=acad()&&S.moment===0?.5:1, av=tl(k); S.tp[k]+=n*f; const ap=tl(k);
   if(ap>av) noter(TRAITS[k]+" rang "+ap+" : "+TDESC[k]+"."); }
 function renomRoute(n,pourquoi){ S.route+=n; if(n) dire((n>0?"Une rumeur part sur les routes":"On vous croit diminué")+" ("+pourquoi+") : renom "+(n>0?"+":"")+n+" demain matin.",n>0?"rum":""); }
-function aller(o){ if(S.bonusSp&&o.t!=="issue"&&o.t!=="combat"){ dire("+"+S.bonusSp+" XP : coup désespéré (prise de risque, +10 %).","good"); S.bonusSp=0; }
-  if(o.t==="issue"&&S.bonusSp){ if(o.xp&&o.xp.g){ o.xp.special=S.bonusSp; o.xp.g=Object.assign({},o.xp.g,{total:o.xp.g.total+S.bonusSp}); } else S.notes.push("+"+S.bonusSp+" XP : coup désespéré (prise de risque, +10 %)."); S.bonusSp=0; }
+function aller(o){ if(S.bonusSp&&o.t!=="issue"&&o.t!=="combat"){ dire("+"+S.bonusSp+" XP : coup désespéré (prise de risque, +"+pctTexte(SPECIAL.bonusXp)+").","good"); S.bonusSp=0; }
+  if(o.t==="issue"&&S.bonusSp){ if(o.xp&&o.xp.g){ o.xp.special=S.bonusSp; o.xp.g=Object.assign({},o.xp.g,{total:o.xp.g.total+S.bonusSp}); } else S.notes.push("+"+S.bonusSp+" XP : coup désespéré (prise de risque, +"+pctTexte(SPECIAL.bonusXp)+")."); S.bonusSp=0; }
   if(o.t==="issue"){ o.appris=(o.appris||[]).concat(S.notes); S.notes=[]; } const L=o.t==="varekNuit"?(S.rdv&&S.rdv.route==="infil"?"fort":"dehors"):LIEU_SCENE[o.t]; if(L) S.lieu=L; S.scene=(S.fin&&o.t!=="issue")?{t:"fin"}:o; }
 // v0.9.5 · Où se trouve physiquement le héros (les scènes « issue » et « combat » ne changent pas de lieu).
 const LIEU_SCENE={carte:"village",atelier:"village",herbo:"village",boutique:"village",orsan:"village",conseil:"village",confier:"village",accuser:"village",convoc:"village",verif:"village",confront:"village",convoiScene:"village",role:"village",prison:"village",achat:"village",charge:"village",verdict:"village",piegeInfo:"village",verite:"village",fauxCircule:"village",
@@ -1002,7 +1009,7 @@ function dragonSeuil(c){
   return false; }
 function coupEnnemi(){ const c=S.scene.c; if(effetsDebut(c)||c.pv<=0) return; if(c.gardeBrisee&&c.intent==="garde"){ c.intent="frappe"; } c.gardeBrisee=false; const it=c.intent; const mEng=multEngourdi(c);
   if(it==="garde"){ c.contre=true; c.lignes.push(["them","Il reste derrière sa garde. Son prochain coup partira plus fort."+(c.defend?" Votre couverture n'a rien arrêté : pas de riposte.":"")]); return; }
-  if(rateArc()&&Math.random()<rateArc()){ c.contre=false; c.lignes.push(["good","Vous le tenez à distance : son coup vous manque."]); if(Math.random()<.12){ c.lignes.push(["good","Flèche insolente !"]); frapper(c.esquive?1.6:.8); } return; }
+  if(rateArc()&&Math.random()<rateArc()){ c.contre=false; c.lignes.push(["good","Vous le tenez à distance : son coup vous manque."]); if(Math.random()<SPECIAL.proba.flecheInsolente){ c.lignes.push(["good","Flèche insolente !"]); frapper(c.esquive?1.6:.8); } return; }
   let m={frappe:1,lourd:c.lourd,brise:1.2,feinte:1}[it]*mEng, note="";
   if(c.contre){ m*=1.5; c.contre=false; note=" (contre préparé)"; }
   if(c.esquive){ const p=clamp(.4+.1*tl("agilite")+(S.tech.pas?.15:0)+({brise:.3,lourd:.15,feinte:-.1,frappe:0}[it])+esqBonus(c),.05,.95);
@@ -1020,7 +1027,7 @@ function coupEnnemi(){ const c=S.scene.c; if(effetsDebut(c)||c.pv<=0) return; if
   S.pv-=d; c.subi+=d;
   c.lignes.push(["them",(it==="lourd"?(c.lourd>2?"Le mur de braise s'abat":"Coup lourd"):it==="brise"?"Brise-garde":it==="feinte"?"Feinte":"Il frappe")+note+" : "+d+" dégâts."]);
   // v0.9.6.3 · La charge au bouclier vient après le coup encaissé ; la riposte reste prête pour l'attaque suivante.
-  if(c.bouclierPret&&c.riposte&&S.pv>0&&c.pv>0&&Math.random()<.12){ c.lignes.push(["good","Vous encaissez au bouclier, puis vous le repoussez : charge au bouclier !"]); const rp=c.riposte; c.riposte=false; frapper(1.5); c.riposte=rp; } }
+  if(c.bouclierPret&&c.riposte&&S.pv>0&&c.pv>0&&Math.random()<SPECIAL.proba.chargeBouclier){ c.lignes.push(["good","Vous encaissez au bouclier, puis vous le repoussez : charge au bouclier !"]); const rp=c.riposte; c.riposte=false; frapper(1.5); c.riposte=rp; } }
 function coupsAllies(){ const c=S.scene.c; for(const a of c.allies){ if(c.pv<=0) return;
   const d0=Math.max(1,Math.round(attOf(S.niv)*a.f*rnd(.85,1.15))), i=(c.escorte||[]).findIndex(e=>e.etat==="actif");
   // Les alliés s'occupent d'abord de ceux qui accompagnent le chef.
@@ -1093,7 +1100,7 @@ function finCombat(issue){ const c=S.scene.c;
   if(issue==="victoire"&&!c.reddition&&(c.escorte||[]).some(e=>e.etat==="actif")){
     if(c.escorte.every(e=>e.etat!=="actif"||e.bete)){ c.escorte.forEach(e=>{ if(e.etat==="actif") e.etat="fui"; }); c.reddition="fuite"; noter(c.escorte.filter(e=>e.etat==="fui").length>1?"Leur chef à terre, les autres loups s'enfuient dans les ronces.":"Son chef à terre, l'autre loup s'enfuit dans les ronces."); }
     else { c.reddition="attente"; c.rendus=Math.random()<.7; return aller({t:"reddition",c}); } }
-  if(issue==="victoire"&&!c.solde){ c.solde=true; (S.affin=S.affin||{})[S.arme]=((S.affin||{})[S.arme]||0)+1; gagnerOr(orCombat(c),"butin"); if(c.special){ const b=Math.round(11*c.niv*.1); S.bonusSp=gagnerXP(b).total||b; } } if(c.kind==="adjoint") return finAdjoint(issue); if(c.kind==="sentinelle") return finSentinelle(issue); if(c.kind==="lieutenant") return finLieutenant(issue); if(c.kind==="convoi") return finConvoi(issue); if(c.kind==="bramjour") return finBramJour(issue); if(c.kind==="rival") return finRival(issue); if(c.kind==="sicaire") return finSicaire(issue); if(c.kind==="secours") return finSecours(issue);
+  if(issue==="victoire"&&!c.solde){ c.solde=true; (S.affin=S.affin||{})[S.arme]=((S.affin||{})[S.arme]||0)+1; gagnerOr(orCombat(c),"butin"); if(c.special){ const b=Math.round(11*c.niv*SPECIAL.bonusXp); S.bonusSp=gagnerXP(b).total||b; } } if(c.kind==="adjoint") return finAdjoint(issue); if(c.kind==="sentinelle") return finSentinelle(issue); if(c.kind==="lieutenant") return finLieutenant(issue); if(c.kind==="convoi") return finConvoi(issue); if(c.kind==="bramjour") return finBramJour(issue); if(c.kind==="rival") return finRival(issue); if(c.kind==="sicaire") return finSicaire(issue); if(c.kind==="secours") return finSecours(issue);
   const base=(c.kind==="guilde"?10.2*(K.v02?1:RANGS[c.rang].mult):11)*c.niv, F=S.foret; let xp=0,titre,texte,cls,appris=[],suite=null,pers=0,pP=0;
   if(c.kind==="morghal")return finMorghal(issue);
    if(c.kind==="assaut") return finPhase(c,issue);
@@ -1672,13 +1679,14 @@ function boutique(a){ const [op,k]=a.split("-");
   if(op==="achat"){ const p=prix(BOUTIQUE[k].base); if((S.or||0)<p) return; S.or-=p; if(k==="bouclier"||k==="dague2") E()[k]=true; else FL()[k]+=3; }
   else if(op==="vente"){ if(S.mat[k]>0) S.mat[k]--; else if(S.plantes[k]>0) S.plantes[k]--; else return; S.or=(S.or||0)+VENTE[k]; }
   aller({t:"boutique"}); }
-function chargesTour(c){ if(S.pv<=0) return; const sous=S.pv<pvMax()*.3;
-  if(sous&&!c.sousSeuil){ c.sousSeuil=true; c.chg=Math.min(2,(c.chg||0)+1); c.cpt=0; c.lignes.push(["tell","Quelque chose se libère en vous. Un coup désespéré est possible."]); }
-  else if(sous){ c.cpt=(c.cpt||0)+1; if(c.cpt>=3){ c.cpt=0; if((c.chg||0)<2){ c.chg=(c.chg||0)+1; c.lignes.push(["tell","Une nouvelle charge monte : "+c.chg+" / 2."]); } } } }
+function chargesTour(c){ if(S.pv<=0) return; const sous=S.pv<pvMax()*SPECIAL.seuil;
+  if(sous&&!c.sousSeuil){ c.sousSeuil=true; c.chg=Math.min(SPECIAL.charges,(c.chg||0)+1); c.cpt=0; c.lignes.push(["tell","Quelque chose se libère en vous. Un coup désespéré est possible."]); }
+  else if(sous){ c.cpt=(c.cpt||0)+1; if(c.cpt>=SPECIAL.recharge){ c.cpt=0; if((c.chg||0)<SPECIAL.charges){ c.chg=(c.chg||0)+1; c.lignes.push(["tell","Une nouvelle charge monte : "+c.chg+" / "+SPECIAL.charges+"."]); } } } }
 function coupDesespere(c){ c.chg--; c.special=true;
-  if(S.arme==="epee"){ frapper(2); c.engourdi=2; c.gardeBrisee=true; c.lignes.push(["good","Coup fatal : sa garde vole en éclats, ses bras s'engourdissent."]); }
-  else if(S.arme==="dague"){ const n=5+Math.floor(Math.random()*3); c.lignes.push(["good","Rafale écarlate : "+n+" coups."]); for(let i=0;i<n&&c.pv>0;i++) frapper(.4); }
-  else { const n=4+Math.floor(Math.random()*3); c.lignes.push(["good","Pluie de flèches : "+n+" traits."]); for(let i=0;i<n&&c.pv>0;i++) frapper(.45); } }
+  const coups=([a,b])=>a+Math.floor(Math.random()*(b-a+1));
+  if(S.arme==="epee"){ frapper(SPECIAL.epee.mult); c.engourdi=SPECIAL.epee.engourdi; c.gardeBrisee=true; c.lignes.push(["good","Coup fatal : sa garde vole en éclats, ses bras s'engourdissent."]); }
+  else if(S.arme==="dague"){ const n=coups(SPECIAL.dague.coups); c.lignes.push(["good","Rafale écarlate : "+n+" coups."]); for(let i=0;i<n&&c.pv>0;i++) frapper(SPECIAL.dague.mult); }
+  else { const n=coups(SPECIAL.arc.coups); c.lignes.push(["good","Pluie de flèches : "+n+" traits."]); for(let i=0;i<n&&c.pv>0;i++) frapper(SPECIAL.arc.mult); } }
 const IMMUN=c=>c.kind==="dragon"?{feu:"immun"}:c.kind==="morghal"?{feu:"sensible"}:{};
 function tirElem(c,el){ FL()[el]--; const im=IMMUN(c)[el]; frapper(im==="immun"?1:im==="sensible"?1.6:1.3);
   if(im==="immun"){ c.lignes.push(["them","Le feu glisse sur ses écailles : il y est insensible."]); return; }
@@ -2413,7 +2421,7 @@ function rCombat(){ const c=S.scene.c,dr=c.kind==="dragon"; let b="",lecture="";
      +actBtn("c-def","Se couvrir",`Bloque ${Math.round((1-blk())*100)} % d'un coup direct ou lourd, puis riposte. Inutile contre une feinte, brisé par un brise-garde.`,"")
      +actBtn("c-esq","Esquiver",dr?"Rouler sous les flammes. Réussite : rien ne vous touche.":"Le meilleur choix contre un brise-garde. Pas de riposte.","")
      +actBtn("c-obs","Observer",dr?(S.dragon.faible?"Rien de plus à apprendre.":"Chercher son point faible ("+Math.min(S.dragon.obs,2)+" / 2)."):(c.lu?"Sa garde est déjà lue.":"Lire sa garde : vous verrez venir chacun de ses coups, +"+Math.round((K.lu-1)*100)+" % de dégâts."),"")
-     +((c.chg||0)>0?actBtn("c-desespere",S.arme==="epee"?"Coup fatal":S.arme==="dague"?"Rafale écarlate":"Pluie de flèches",S.arme==="epee"?"×2, engourdit et brise sa garde.":S.arme==="dague"?"5 à 7 coups rapides.":"4 à 6 flèches.","charges : "+c.chg):"")
+     +((c.chg||0)>0?actBtn("c-desespere",S.arme==="epee"?"Coup fatal":S.arme==="dague"?"Rafale écarlate":"Pluie de flèches",S.arme==="epee"?"×"+SPECIAL.epee.mult+", engourdit et brise sa garde.":S.arme==="dague"?SPECIAL.dague.coups.join(" à ")+" coups rapides.":SPECIAL.arc.coups.join(" à ")+" flèches.","charges : "+c.chg):"")
      +(S.arme==="arc"?["feu","glace","foudre"].filter(k=>FL()[k]>0).map(k=>actBtn("c-fl-"+k,"Flèche de "+k,BOUTIQUE[k].desc,"×"+FL()[k])).join(""):"")
      +(S.tech.braise?actBtn("c-braise","Souffle de braise","×2,5, ignore la défense. Une fois par combat.","",c.braise?"Déjà utilisé dans ce combat.":false):"")
      +Object.keys(ARMES).filter(w=>S.armes[w]>=0&&w!==S.arme).map(w=>actBtn("c-arme-"+w,"Passer à "+(w==="arc"?"l'arc":"la "+ARMES[w].nom.toLowerCase()),"Sans perdre le tour. "+ARMES[w].desc,"")).join("")
@@ -2442,7 +2450,7 @@ function rIssue(){ const s=S.scene,x=s.xp; let t="";
       ${x.decouverte?`<tr><td>Découverte (ce que vous voyez pour la première fois)</td><td>${x.decouverte}</td></tr>`:""}
       ${x.maitrise?`<tr><td>Maîtrise (circonstance exploitée, effort, fuite réussie)</td><td>${x.maitrise}</td></tr>`:""}
       ${x.pers?`<tr><td>Persévérance (réussi à bout de forces, +${x.pPct} %)</td><td>${x.pers}</td></tr>`:""}
-      ${x.special?`<tr><td>Prise de risque (victoire par un coup désespéré, +10 %)</td><td>${x.special}</td></tr>`:""}
+      ${x.special?`<tr><td>Prise de risque (victoire par un coup désespéré, +${pctTexte(SPECIAL.bonusXp)})</td><td>${x.special}</td></tr>`:""}
       <tr class="tot"><td>Expérience gagnée${S.motivation?" (motivation +15 % incluse)":""}</td><td>+${g.total}</td></tr></table>
       ${x.dim&&x.dim<1?`<p class="small muted">Combat et risque comptés à ${Math.round(x.dim*100)} % : affronter de nouveau la même créature rapporte de moins en moins.</p>`:""}
       ${g.n?`<p><span class="pill ok">+${g.n} niveau${g.n>1?"x":""}</span> Vous êtes niveau ${S.niv}.</p>`:""}
@@ -2676,6 +2684,6 @@ if(a==="orig-acad"||a==="orig-aven"){ S=nouvellePartie(a.slice(5)); S.tuto=false
 // v0.9.6.2 · Noms populaires : plus aucune créature ni figure ordinaire ne porte le nom des Failles (Ours dominant, Lynx des corniches, Ogre brise-pierre, Traqueur silencieux, Chimère de mauvais augure, Errant sans bannière, armurier venu d'on ne sait où). Sur la carte, « les confins » et leur « ? ». Identifiants internes inchangés.
 // v0.9.6.3 · Rencontre nocturne avant l'aube, témoins présents au village, captivité nommée, confiance d'Orsan selon les faits, adjoint détenu hors de la colonne, charge au bouclier après le coup, combattants secondaires, reddition (capturer, laisser fuir, achever), avantages du titre, prison de la Guilde, Ysolde chez Varek.
 // v0.9.6.4 · Portraits validés de onze personnages, affichés à chaque interaction avec un personnage nommé (écrans d'issue compris) ; Ilva devient Hilda dans les portraits ; Mathurin et Hadric nommés ; Ours à crinière ; Varek le vengeur et Varek le sanguinaire ; Ysolde n'est plus « une vieille dame ».
-// v0.9.6.5 · (en cours) Banc graphique : définition de la toile, combat en paysage, caméras de combat, fluidité, portraits dans les notifications, lieux de la carte, antre de nuit, parade, sprites.
+// v0.9.6.5 · Banc graphique : toile nette sur écran Retina et qualité qui remonte (G-02) ; combat lisible en paysage téléphone (E-05) ; quatre caméras de combat (G-05) ; élans, postures, portraits et fondus sans à-coups (G-03) ; portrait dans les notifications (E-04) ; repères de la carte (E-01) ; antre de nuit plus sombre (E-02) ; parade qui sonne l'acier (E-03) ; Ysolde, Hilda, Kael, Séléna, Hadric, Varek et l'Ours à crinière redessinés, Ysolde relevée, Hilda la plus petite (2.B, 2.C) ; attaques spéciales en constantes, sans changer les valeurs (J-03) ; le tour de combat est enregistré dès qu'il est résolu (J-04).
 const MOTEUR_VERSION="v0.9.6.5";
 

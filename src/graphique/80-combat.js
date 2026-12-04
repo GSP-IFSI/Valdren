@@ -194,7 +194,8 @@ VG.combat = (() => {
 
   // a : action « c-… ». Fait jouer le moteur, puis raconte le tour.
   async function jouer(a) { if (joue) { accel = true; return; } if (!a) return; const c = S.scene.c; if (!c) return; const avant = { h: S.pv, e: c.pv, arme: S.arme }, av = VG.main.avant();
-    MOTEUR_action(a); const fini = S.scene.t !== "combat" || S.scene.c !== c, lignes = c.lignes.slice();
+    MOTEUR_action(a); save(); // J-04 : le tour est enregistré dès que le moteur l'a résolu, avant l'animation (une page fermée ou rechargée en plein échange ne le perd plus)
+    const fini = S.scene.t !== "combat" || S.scene.c !== c, lignes = c.lignes.slice();
     aff.h = avant.h; aff.e = avant.e; journal = lignes; joue = true; accel = false;
     VG.ui.el("combat-ui").classList.add("joue"); VG.ui.el("c-cmd").querySelectorAll("button").forEach(b => b.disabled = true);
     const G = lire(lignes, c); G.forEach((b, i) => { if (b.type === "hAtt" && i && G[i - 1].type === "hAtt") b.suite = true; });
