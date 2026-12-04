@@ -1,0 +1,578 @@
+{
+ "varek/neutre": {
+  "source": "Valdren_54_creations/04_Varek/42_Varek.png",
+  "visage": "détecté",
+  "cadre": [
+   0,
+   0,
+   1254
+  ]
+ },
+ "varek/mefiance": {
+  "source": "Valdren_54_creations/04_Varek/46_Varek.png",
+  "visage": "détecté",
+  "cadre": [
+   0,
+   0,
+   1254
+  ]
+ },
+ "varek/colere": {
+  "source": "Valdren_54_creations/04_Varek/43_Varek.png",
+  "visage": "détecté",
+  "cadre": [
+   0,
+   0,
+   1254
+  ]
+ },
+ "varek/defi": {
+  "source": "Valdren_54_creations/04_Varek/44_Varek.png",
+  "visage": "détecté",
+  "cadre": [
+   0,
+   0,
+   1254
+  ]
+ },
+ "varek/trahison": {
+  "source": "Valdren_54_creations/04_Varek/48_Varek.png",
+  "visage": "détecté",
+  "cadre": [
+   0,
+   0,
+   1254
+  ]
+ },
+ "varek/respect": {
+  "source": "Valdren_54_creations/04_Varek/45_Varek.png",
+  "visage": "détecté",
+  "cadre": [
+   0,
+   0,
+   1254
+  ]
+ },
+ "orsan/neutre": {
+  "source": "Valdren_54_creations/03_Orsan/28_Orsan.png",
+  "visage": "détecté",
+  "cadre": [
+   0,
+   0,
+   1254
+  ]
+ },
+ "orsan/mefiance": {
+  "source": "Valdren_54_creations/03_Orsan/34_Orsan.png",
+  "visage": "détecté",
+  "cadre": [
+   0,
+   0,
+   1254
+  ]
+ },
+ "orsan/confiance": {
+  "source": "Valdren_54_creations/03_Orsan/32_Orsan.png",
+  "visage": "détecté",
+  "cadre": [
+   0,
+   0,
+   1254
+  ]
+ },
+ "orsan/autorite": {
+  "source": "Valdren_54_creations/03_Orsan/30_Orsan.png",
+  "visage": "détecté",
+  "cadre": [
+   0,
+   0,
+   1254
+  ]
+ },
+ "orsan/culpabilite": {
+  "source": "Valdren_54_creations/03_Orsan/31_Orsan.png",
+  "visage": "détecté",
+  "cadre": [
+   0,
+   0,
+   1254
+  ]
+ },
+ "orsan/menace": {
+  "source": "Valdren_54_creations/03_Orsan/29_Orsan.png",
+  "visage": "détecté",
+  "cadre": [
+   0,
+   0,
+   1254
+  ]
+ },
+ "orsan/colere": {
+  "source": "Valdren_54_creations/03_Orsan/33_Orsan.png",
+  "visage": "détecté",
+  "cadre": [
+   0,
+   0,
+   1254
+  ]
+ },
+ "ysolde/neutre": {
+  "source": "Valdren_54_creations/02_Ysolde/10_Ysolde.png",
+  "visage": "détecté",
+  "cadre": [
+   0,
+   0,
+   1254
+  ]
+ },
+ "ysolde/mefiance": {
+  "source": "Valdren_54_creations/02_Ysolde/14_Ysolde.png",
+  "visage": "détecté",
+  "cadre": [
+   0,
+   0,
+   1254
+  ]
+ },
+ "ysolde/bienveillance": {
+  "source": "Valdren_54_creations/02_Ysolde/16_Ysolde.png",
+  "visage": "détecté",
+  "cadre": [
+   0,
+   0,
+   1254
+  ]
+ },
+ "ysolde/froideur": {
+  "source": "Valdren_54_creations/02_Ysolde/17_Ysolde.png",
+  "visage": "détecté",
+  "cadre": [
+   0,
+   0,
+   1254
+  ]
+ },
+ "ysolde/amusement": {
+  "source": "Valdren_54_creations/02_Ysolde/15_Ysolde.png",
+  "visage": "détecté",
+  "cadre": [
+   0,
+   0,
+   1254
+  ]
+ },
+ "ysolde/faille": {
+  "source": "Valdren_54_creations/02_Ysolde/11_Ysolde.png",
+  "visage": "détecté",
+  "cadre": [
+   0,
+   0,
+   1254
+  ]
+ },
+ "selena/neutre": {
+  "source": "Valdren_Selena_Kael_Hilda/Selena/Neutre.png",
+  "visage": "détecté",
+  "cadre": [
+   0,
+   0,
+   1254
+  ]
+ },
+ "selena/mefiance": {
+  "source": "Valdren_Selena_Kael_Hilda/Selena/Mefiance_v2.png",
+  "visage": "détecté",
+  "cadre": [
+   0,
+   0,
+   1254
+  ]
+ },
+ "selena/respect": {
+  "source": "Valdren_Selena_Kael_Hilda/Selena/Respect.png",
+  "visage": "détecté",
+  "cadre": [
+   29,
+   0,
+   1225
+  ]
+ },
+ "selena/dedain": {
+  "source": "Valdren_Selena_Kael_Hilda/Selena/Dedain.png",
+  "visage": "détecté",
+  "cadre": [
+   0,
+   0,
+   1254
+  ]
+ },
+ "selena/analyse": {
+  "source": "Valdren_Selena_Kael_Hilda/Selena/Analyse.png",
+  "visage": "détecté",
+  "cadre": [
+   0,
+   0,
+   1254
+  ]
+ },
+ "selena/amertume": {
+  "source": "Valdren_Selena_Kael_Hilda/Selena/Amertume.png",
+  "visage": "détecté",
+  "cadre": [
+   0,
+   0,
+   1254
+  ]
+ },
+ "kael/neutre": {
+  "source": "Valdren_Selena_Kael_Hilda/Kael/Neutre_v2.png",
+  "visage": "détecté",
+  "cadre": [
+   199,
+   2,
+   1055
+  ]
+ },
+ "kael/mefiance": {
+  "source": "Valdren_Selena_Kael_Hilda/Kael/Mefiance.png",
+  "visage": "visage du neutre",
+  "cadre": [
+   199,
+   2,
+   1055
+  ]
+ },
+ "kael/confiance": {
+  "source": "Valdren_Selena_Kael_Hilda/Kael/Confiance.png",
+  "visage": "visage du neutre",
+  "cadre": [
+   199,
+   2,
+   1055
+  ]
+ },
+ "kael/ruse": {
+  "source": "Valdren_Selena_Kael_Hilda/Kael/Ruse.png",
+  "visage": "visage du neutre",
+  "cadre": [
+   0,
+   0,
+   1254
+  ]
+ },
+ "kael/colere": {
+  "source": "Valdren_Selena_Kael_Hilda/Kael/Colere.png",
+  "visage": "détecté",
+  "cadre": [
+   172,
+   20,
+   1082
+  ]
+ },
+ "kael/faille": {
+  "source": "Valdren_Selena_Kael_Hilda/Kael/La_faille.png",
+  "visage": "détecté",
+  "cadre": [
+   134,
+   32,
+   1120
+  ]
+ },
+ "hilda/neutre": {
+  "source": "Valdren_Selena_Kael_Hilda/Hilda/Neutre.png",
+  "visage": "détecté",
+  "cadre": [
+   0,
+   0,
+   1254
+  ]
+ },
+ "hilda/mefiance": {
+  "source": "Valdren_Selena_Kael_Hilda/Hilda/Mefiance_v2.png",
+  "visage": "détecté",
+  "cadre": [
+   0,
+   0,
+   1254
+  ]
+ },
+ "hilda/confiance": {
+  "source": "Valdren_Selena_Kael_Hilda/Hilda/Confiance.png",
+  "visage": "détecté",
+  "cadre": [
+   0,
+   0,
+   1254
+  ]
+ },
+ "hilda/sollicitude": {
+  "source": "Valdren_Selena_Kael_Hilda/Hilda/Sollicitude.png",
+  "visage": "détecté",
+  "cadre": [
+   0,
+   0,
+   1254
+  ]
+ },
+ "hilda/reproche": {
+  "source": "Valdren_Selena_Kael_Hilda/Hilda/Reproche.png",
+  "visage": "détecté",
+  "cadre": [
+   0,
+   0,
+   1254
+  ]
+ },
+ "mathurin/neutre": {
+  "source": "Valdren_Toutes_les_creations/a_detailed_realistic_painterly_portrait_character.png",
+  "visage": "détecté",
+  "cadre": [
+   48,
+   0,
+   1230
+  ]
+ },
+ "mathurin/mefiance": {
+  "source": "Valdren_Toutes_les_creations/a_highly_detailed_realistic_portrait_style_image.png",
+  "visage": "détecté",
+  "cadre": [
+   35,
+   0,
+   1230
+  ]
+ },
+ "mathurin/confiance": {
+  "source": "Valdren_Toutes_les_creations/a_highly_detailed_portrait_style_digital_film_like.png",
+  "visage": "détecté",
+  "cadre": [
+   48,
+   0,
+   1230
+  ]
+ },
+ "mathurin/demasque": {
+  "source": "Valdren_Toutes_les_creations/a_highly_detailed_realistic_portrait_painting_phot.png",
+  "visage": "détecté",
+  "cadre": [
+   48,
+   0,
+   1230
+  ]
+ },
+ "mathurin/indignation": {
+  "source": "Valdren_Toutes_les_creations/a_detailed_cinematic_portrait_of_the_same_man_mat.png",
+  "visage": "détecté",
+  "cadre": [
+   48,
+   0,
+   1230
+  ]
+ },
+ "hadric/neutre": {
+  "source": "/home/claude/work/cells/hadric_neutre.png",
+  "visage": "détecté",
+  "cadre": [
+   1,
+   0,
+   504
+  ]
+ },
+ "hadric/mefiance": {
+  "source": "/home/claude/work/cells/hadric_mefiance.png",
+  "visage": "détecté",
+  "cadre": [
+   13,
+   0,
+   491
+  ]
+ },
+ "hadric/confiance": {
+  "source": "/home/claude/work/cells/hadric_confiance.png",
+  "visage": "détecté",
+  "cadre": [
+   29,
+   0,
+   475
+  ]
+ },
+ "hadric/demasque": {
+  "source": "/home/claude/work/cells/hadric_demasque.png",
+  "visage": "détecté",
+  "cadre": [
+   219,
+   0,
+   504
+  ]
+ },
+ "hadric/indignation": {
+  "source": "/home/claude/work/cells/hadric_indignation.png",
+  "visage": "détecté",
+  "cadre": [
+   192,
+   0,
+   488
+  ]
+ },
+ "darian/neutre": {
+  "source": "/home/claude/work/cells/darian_neutre.png",
+  "visage": "détecté",
+  "cadre": [
+   0,
+   0,
+   506
+  ]
+ },
+ "darian/mefiance": {
+  "source": "/home/claude/work/cells/darian_mefiance.png",
+  "visage": "détecté",
+  "cadre": [
+   0,
+   0,
+   506
+  ]
+ },
+ "darian/confiance": {
+  "source": "/home/claude/work/cells/darian_confiance.png",
+  "visage": "détecté",
+  "cadre": [
+   0,
+   0,
+   506
+  ]
+ },
+ "darian/fidelite": {
+  "source": "/home/claude/work/cells/darian_fidelite.png",
+  "visage": "détecté",
+  "cadre": [
+   0,
+   0,
+   506
+  ]
+ },
+ "darian/demasque": {
+  "source": "/home/claude/work/cells/darian_demasque.png",
+  "visage": "détecté",
+  "cadre": [
+   0,
+   0,
+   506
+  ]
+ },
+ "darian/indignation": {
+  "source": "/home/claude/work/cells/darian_indignation.png",
+  "visage": "détecté",
+  "cadre": [
+   0,
+   0,
+   506
+  ]
+ },
+ "heros-academicien/neutre": {
+  "source": "Valdren_Aventurier_et_Academicien/Academicien/Portraits/02-neutre-v2.png",
+  "visage": "détecté",
+  "cadre": [
+   0,
+   0,
+   1254
+  ]
+ },
+ "heros-academicien/determine": {
+  "source": "Valdren_Aventurier_et_Academicien/Academicien/Portraits/16-determine-v2.png",
+  "visage": "détecté",
+  "cadre": [
+   0,
+   0,
+   1254
+  ]
+ },
+ "heros-academicien/mefiant": {
+  "source": "Valdren_Aventurier_et_Academicien/Academicien/Portraits/06-mefiant-v2.png",
+  "visage": "détecté",
+  "cadre": [
+   0,
+   0,
+   1254
+  ]
+ },
+ "heros-academicien/bienveillant": {
+  "source": "Valdren_Aventurier_et_Academicien/Academicien/Portraits/04-bienveillant-v2.png",
+  "visage": "détecté",
+  "cadre": [
+   0,
+   0,
+   1254
+  ]
+ },
+ "heros-academicien/dur": {
+  "source": "Valdren_Aventurier_et_Academicien/Academicien/Portraits/07-dur-v2.png",
+  "visage": "détecté",
+  "cadre": [
+   0,
+   0,
+   1254
+  ]
+ },
+ "heros-academicien/calcul": {
+  "source": "Valdren_Aventurier_et_Academicien/Academicien/Portraits/14-calcul-v2.png",
+  "visage": "détecté",
+  "cadre": [
+   0,
+   0,
+   1254
+  ]
+ },
+ "heros-aventurier/neutre": {
+  "source": "Valdren_Aventurier_et_Academicien/Aventurier/Portraits/03-neutre-v2.png",
+  "visage": "détecté",
+  "cadre": [
+   0,
+   0,
+   1254
+  ]
+ },
+ "heros-aventurier/determine": {
+  "source": "Valdren_Aventurier_et_Academicien/Aventurier/Portraits/08-determine-v2.png",
+  "visage": "détecté",
+  "cadre": [
+   0,
+   0,
+   1254
+  ]
+ },
+ "heros-aventurier/mefiant": {
+  "source": "Valdren_Aventurier_et_Academicien/Aventurier/Portraits/09-mefiant-v2.png",
+  "visage": "détecté",
+  "cadre": [
+   0,
+   0,
+   1254
+  ]
+ },
+ "heros-aventurier/bienveillant": {
+  "source": "Valdren_Aventurier_et_Academicien/Aventurier/Portraits/11-bienveillant-v2.png",
+  "visage": "détecté",
+  "cadre": [
+   0,
+   0,
+   1254
+  ]
+ },
+ "heros-aventurier/dur": {
+  "source": "Valdren_Aventurier_et_Academicien/Aventurier/Portraits/13-dur-v2.png",
+  "visage": "détecté",
+  "cadre": [
+   0,
+   0,
+   1254
+  ]
+ },
+ "heros-aventurier/calcul": {
+  "source": "Valdren_Aventurier_et_Academicien/Aventurier/Portraits/15-calcul-v2.png",
+  "visage": "détecté",
+  "cadre": [
+   0,
+   0,
+   1254
+  ]
+ }
+}

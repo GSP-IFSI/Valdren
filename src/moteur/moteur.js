@@ -13,17 +13,17 @@ const hashStr=s=>{ let h=2166136261; for(const c of String(s)){ h^=c.charCodeAt(
 const mulberry=a=>()=>{ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; };
 const nouvelleGraine=()=>Math.random().toString(36).slice(2,8).toUpperCase();
 // Ceux qui connaissent les dates de départ d'Orsan : l'un d'eux renseigne Varek.
-const SUSPECTS={aubergiste:{nom:"l'aubergiste du Gué",Nom:"L'aubergiste du Gué",adj:false,fait:"L'aubergiste prépare les provisions d'Orsan la veille de chaque départ."},
-  sergent:{nom:"le sergent de garde",Nom:"Le sergent de garde",adj:false,fait:"Le sergent de garde tient le registre des portes : il sait quand Orsan quitte le Gué."},
+const SUSPECTS={aubergiste:{nom:"Mathurin",Nom:"Mathurin",adj:false,fait:"Mathurin, l'aubergiste du Gué, prépare les provisions d'Orsan la veille de chaque départ."},
+  sergent:{nom:"Hadric",Nom:"Hadric",adj:false,fait:"Hadric, le sergent de garde, tient le registre des portes : il sait quand Orsan quitte le Gué."},
   maelys:{nom:"Maëlys",Nom:"Maëlys",adj:true,fait:"Maëlys reçoit les ordres de mission d'Orsan pour organiser la relève."},
   darian:{nom:"Darian",Nom:"Darian",adj:true,fait:"Darian a servi sous les ordres de Varek avant sa radiation, et ne l'a jamais renié."},
   ysolde:{nom:"Ysolde, la messagère",Nom:"Ysolde, la messagère",adj:false,fait:"Ysolde porte les plis de la Guilde et les bons de commande des artisans : elle connaît les départs d'Orsan comme les convois d'Ivan."}};
 const ADJ=["maelys","darian"], CONFIDENTS=["orsan","maelys","darian","sergent","aubergiste","ysolde"];
-const NOMS_P={varek:"Varek",orsan:"Orsan",ivan:"Ivan",hilda:"Hilda",aubergiste:"l'aubergiste du Gué",sergent:"le sergent de garde",maelys:"Maëlys",darian:"Darian",ysolde:"Ysolde",milicien:"un milicien du fort",prisonnier:"un prisonnier de la Guilde",azharel:"Azharel",selena:"Séléna",kael:"Kael"};
+const NOMS_P={varek:"Varek",orsan:"Orsan",ivan:"Ivan",hilda:"Hilda",aubergiste:"Mathurin",sergent:"Hadric",maelys:"Maëlys",darian:"Darian",ysolde:"Ysolde",milicien:"un milicien du fort",prisonnier:"un prisonnier de la Guilde",azharel:"Azharel",selena:"Séléna",kael:"Kael"};
 const aNom=k=>{ const n=NOMS_P[k]; return n.startsWith("le ")?"au "+n.slice(3):"à "+n; };
 const Maj=t=>t.charAt(0).toUpperCase()+t.slice(1);
 // v0.9.6.3 · Les adjoints réellement en poste : un adjoint démasqué ou détenu ne paraît plus dans la colonne, au conseil ni au Gué.
-const NOM_ADJ={maelys:"Maëlys",darian:"Darian"}, NOM_COURT={aubergiste:"l'aubergiste",sergent:"le sergent de garde",maelys:"Maëlys",darian:"Darian",ysolde:"Ysolde"};
+const NOM_ADJ={maelys:"Maëlys",darian:"Darian"}, NOM_COURT={aubergiste:"Mathurin",sergent:"Hadric",maelys:"Maëlys",darian:"Darian",ysolde:"Ysolde"};
 function adjEnPoste(){ return ADJ.filter(k=>S.garnison[k]!=="parti"&&!statut(k)); }
 function adjNoms(){ const a=adjEnPoste().map(k=>NOM_ADJ[k]); return a.length?a.join(" et "):"la garnison"; }
 const adjVb=(p,s)=>adjEnPoste().length>=2?p:s;
@@ -52,7 +52,7 @@ const RANGS=[
   {k:"A",d:4,renom:4,mult:1.2,style:"codifie",noms:["Lieutenant de Varek","Maître d'armes renégat"]},
   {k:"S",d:9,renom:8,mult:1.4,style:"ruse",noms:["Chimère de mauvais augure","Errant sans bannière"]}];
 const SECTEURS={
-  lisiere:{nom:"Lisière des ronces",d:2,style:"brut",noms:["Ours dominant","Loup des ronces","Ours brun des ronces","Cerf aux bois de fer","Sanglier géant"],risque:"Aucune exigence. Le bon endroit pour apprendre."},
+  lisiere:{nom:"Lisière des ronces",d:2,style:"brut",noms:["Ours à crinière","Loup des ronces","Ours brun des ronces","Cerf aux bois de fer","Sanglier géant"],risque:"Aucune exigence. Le bon endroit pour apprendre."},
   marais:{nom:"Marais de la Guivre",d:4,style:"brut",noms:["Guivre des marais","Crapaud-bouclier"],risque:"L'eau noire ronge à chaque tour qui n'a pas d'herbes d'Hilda."},
   gorge:{nom:"Gorge des Traqueurs",d:6,style:"ruse",noms:["Traqueur silencieux","Lynx des corniches","Ogre brise-pierre"],risque:"Les traqueurs frappent les premiers qui ne les sent pas venir (flair, ou un loup à vos côtés)."}};
 const STYLES={
@@ -65,7 +65,7 @@ const PARADE={frappe:"se couvrir (riposte ensuite)",lourd:"se couvrir, ou esquiv
 const TSEUIL=[2,5,9];
 const TRAITS={force:"Force",agilite:"Agilité",flair:"Flair",tenacite:"Ténacité",volonte:"Volonté"};
 const TDESC={force:"attaque +8 % par rang",agilite:"esquive et fuite plus sûres",flair:"rang 1 : brise-garde et embuscades sentis · rang 2 : garde adverse lue d'emblée",tenacite:"PV +7 % par rang",volonte:"sous 30 % de PV, attaque +10 % par rang"};
-const ARTISANS={forgeron:"Ivan, déjà à l'enclume avant l'aube, vous a vu vous entraîner.",guerisseuse:"Hilda, qui rentrait de cueillir, vous a vu seul à la lueur des braises.",aubergiste:"L'aubergiste du Gué, qui ouvre ses volets avant tout le monde, vous a vu rentrer trempé de sueur."};
+const ARTISANS={forgeron:"Ivan, déjà à l'enclume avant l'aube, vous a vu vous entraîner.",guerisseuse:"Hilda, qui rentrait de cueillir, vous a vu seul à la lueur des braises.",aubergiste:"Mathurin, l'aubergiste du Gué, qui ouvre ses volets avant tout le monde, vous a vu rentrer trempé de sueur."};
 const RECO={forgeron:"il forgera désormais en secret en un seul moment",guerisseuse:"elle vous soignera entièrement et ajoutera une herbe",aubergiste:"une nuit chez lui refermera aussi une journée de blessure"};
 const RIVAL={acad:{nom:"Kael",qui:"aventurier",style:"ruse"},aven:{nom:"Séléna",qui:"académicienne",style:"codifie"}};
 const FAITS={
@@ -271,8 +271,8 @@ const SRC_NOM={bram:"Bram",registres:"Registres",convoc:"Convocation",piege:"Pi�
 const srcNom=s=>SRC_NOM[s]||(s.startsWith("conf-")?"Confidence à "+NOMS_P[s.slice(5)]:s);
 const pieces=()=>S.infos.filter(i=>i.ev);
 const SECRETS={darian:"« Darian retrouve un ancien frère d'armes à la lisière, la nuit. Ils boivent et parlent du bon vieux temps. »",
-  sergent:"« Le sergent a gratté une page du registre des portes. Une ronde qu'il n'a pas faite, paraît-il. »",
-  aubergiste:"« L'aubergiste vend du vin sans payer la taxe de la Guilde. Tout le monde le sait, personne ne dit rien. »",
+  sergent:"« Hadric a gratté une page du registre des portes. Une ronde qu'il n'a pas faite, paraît-il. »",
+  aubergiste:"« Mathurin vend du vin sans payer la taxe de la Guilde. Tout le monde le sait, personne ne dit rien. »",
   maelys:"« Maëlys écrit chaque semaine à quelqu'un hors de Valdren. Elle cache ses lettres. »",
   ysolde:"« Ysolde garde un dossier de l'Académie, emporté à son départ. Elle ne le montre à personne. »"};
 const TRAITS_GUET={aubergiste:"une odeur de fumée de cuisine",sergent:"la lanterne de ronde de la garde des portes",maelys:"une cape d'officier de la Guilde",darian:"une cape d'officier de la Guilde",ysolde:"une sacoche de messagère"};
@@ -310,11 +310,11 @@ function rDossiers(){ const P=pieces();
 function rAccuser(){ const sc=S.scene;
   if(!sc.k) return sc.prive?`<div class="card"><div class="eyebrow">Votre enquête · en privé</div><h2>Confronter un suspect</h2>
   <p>Seul à seul, sans Orsan. Si vos pièces tiennent, vous serez seul à connaître la vérité, et à décider quoi en faire.</p>
-  <div class="acts">${Object.keys(SUSPECTS).map(k=>{ const off=statut(k)?"Plus accessible.":S.garnison[k]==="parti"?"Démis.":S.muets[k]?"Ne vous parle plus.":false; return actBtn("acck-"+k,"Confronter "+SUSPECTS[k].nom,"","",off); }).join("")}${actBtn("retour","Renoncer","","sans temps")}</div></div>`:`<div class="card bad"><div class="eyebrow">Guilde · conseil fermé</div><h2>Qui renseigne Varek ?</h2>
+  <div class="acts">${Object.keys(SUSPECTS).map(k=>{ const off=statut(k)?"Plus accessible.":S.garnison[k]==="parti"?"Démis.":S.muets[k]?"Ne vous parle plus.":false; return actBtn("acck-"+k,"Confronter "+SUSPECTS[k].nom,"","",off); }).join("")}${actBtn("retour","Renoncer","","sans temps")}</div></div>`:`<div class="card bad"><div class="withp">${portrait("orsan","autorite")}<div><div class="eyebrow">Guilde · conseil fermé</div><h2>Qui renseigne Varek ?</h2></div></div>
   <p>Orsan vous écoute. « Un nom, et au moins deux faits qui ne viennent pas de la même bouche. Une fausse accusation salit un innocent, et prévient le coupable. »</p>
   <div class="acts">${Object.keys(SUSPECTS).map(k=>{ const off=(S.accuses||[]).includes(k)?"Déjà accusé à tort.":S.garnison[k]==="parti"?"Démis.":false; return actBtn("acck-"+k,"Accuser "+SUSPECTS[k].nom,"","",off); }).join("")}${actBtn("orsan-retour","Ne rien dire pour l'instant","","sans temps")}</div></div>`;
   const sel=sc.sel||[], P=pieces();
-  return `<div class="card bad"><div class="eyebrow">${sc.prive?"Votre enquête · en privé":"Guilde · conseil fermé"}</div><h2>${sc.prive?"Face à ":"Contre "}${esc(SUSPECTS[sc.k].nom)}</h2><p class="small muted">${sc.prive?"Choisissez ce que vous lui mettez sous les yeux.":"Choisissez ce que vous présentez à Orsan."}</p>
+  return `<div class="card bad"><div class="withp">${portrait(sc.k,"mefiance")}<div><div class="eyebrow">${sc.prive?"Votre enquête · en privé":"Guilde · conseil fermé"}</div><h2>${sc.prive?"Face à ":"Contre "}${esc(SUSPECTS[sc.k].nom)}</h2></div></div><p class="small muted">${sc.prive?"Choisissez ce que vous lui mettez sous les yeux.":"Choisissez ce que vous présentez à Orsan."}</p>
   <div class="acts">${P.length?P.map(i=>`<button class="pill ${sel.includes(i.id)?"ok":""}" data-a="accp-${i.id}">${sel.includes(i.id)?"☑":"☐"} ${esc(i.texte)} <span class="muted">· ${esc(srcNom(i.ev.src))}</span></button>`).join(""):'<p class="muted">Vous n\'avez encore aucune pièce.</p>'}</div>
   <div class="acts">${actBtn("acc-go",sc.prive?"Le confronter":"Présenter à Orsan",sc.prive?"Une demi-journée. Orsan n'en saura rien.":"Une journée entière. Procédure officielle.","",sel.length?false:"Choisissez au moins une pièce.")}${actBtn("acc-retour","Revenir","","sans temps")}</div></div>`; }
 function accuserV3(){ const sc=S.scene,k=sc.k,E=S.espion,G=S.garnison,Pz=SUSPECTS[k], sel=pieces().filter(i=>(sc.sel||[]).includes(i.id));
@@ -323,14 +323,14 @@ function accuserV3(){ const sc=S.scene,k=sc.k,E=S.espion,G=S.garnison,Pz=SUSPECT
   const valide=!contre&&srcs.size>=2&&inter.length===1&&inter[0]===k, prive=!!sc.prive; avancer(prive?1:2);
   if(valide&&k===E.qui){ perso("Devant les pièces, "+SUSPECTS[k].nom+" n'a pas pu nier."); if(prive) return aller({t:"confront",k}); return denoncer(k); }
   if(prive){ E.alerte=true;
-    if(valide) return aller({t:"issue",titre:"Un alibi",cls:"mid",xp:null,texte:Pz.Nom+" vous écoute, puis vous prouve où il était chaque soir de contact. L'un de vos témoins s'est trompé, de bonne foi.",appris:["Une pièce sincère peut être fausse. Laquelle ?","Personne d'autre ne le sait. Mais le véritable informateur se doute qu'on le cherche."]});
-    if(k===E.qui) return aller({t:"issue",titre:"Il nie",cls:"mid",xp:null,texte:Pz.Nom+" nie, sans s'émouvoir. "+(contre?"Vos propres pièces se contredisent.":srcs.size<2?"Tout vient de la même source.":"Vos pièces désignent encore plusieurs personnes."),appris:["S'il est coupable, il sera désormais sur ses gardes."]});
-    S.muets[k]=true; return aller({t:"issue",titre:"Vous l'avez offensé",cls:"bad",xp:null,texte:Pz.Nom+" vous dévisage. « Vous me soupçonnez ? » Il ne vous adressera plus la parole. Orsan, lui, n'en saura rien.",appris:["Une accusation, même privée, se paie."]}); }
+    if(valide) return aller({t:"issue",titre:"Un alibi",por:[k,"indignation"],cls:"mid",xp:null,texte:Pz.Nom+" vous écoute, puis vous prouve où il était chaque soir de contact. L'un de vos témoins s'est trompé, de bonne foi.",appris:["Une pièce sincère peut être fausse. Laquelle ?","Personne d'autre ne le sait. Mais le véritable informateur se doute qu'on le cherche."]});
+    if(k===E.qui) return aller({t:"issue",titre:"Il nie",por:[k,"neutre"],cls:"mid",xp:null,texte:Pz.Nom+" nie, sans s'émouvoir. "+(contre?"Vos propres pièces se contredisent.":srcs.size<2?"Tout vient de la même source.":"Vos pièces désignent encore plusieurs personnes."),appris:["S'il est coupable, il sera désormais sur ses gardes."]});
+    S.muets[k]=true; return aller({t:"issue",titre:"Vous l'avez offensé",por:[k,"indignation"],cls:"bad",xp:null,texte:Pz.Nom+" vous dévisage. « Vous me soupçonnez ? » Il ne vous adressera plus la parole. Orsan, lui, n'en saura rien.",appris:["Une accusation, même privée, se paie."]}); }
   E.alerte=true;
-  if(valide) return aller({t:"issue",titre:"Un alibi",cls:"mid",xp:null,texte:"Vos pièces se tenaient. Mais "+Pz.nom+" prouve où il était chaque soir de contact. L'un de vos témoins s'est trompé, de bonne foi. Orsan ne vous en veut pas.",appris:["Une pièce sincère peut être fausse. Laquelle ?","Le véritable informateur sait maintenant qu'on le cherche."]});
-  if(k===E.qui){ if(Pz.adj) G.relation=Math.max(0,G.relation-1); return aller({t:"issue",titre:"Il nie",cls:"mid",xp:null,texte:Pz.Nom+" nie tout, calmement. Orsan secoue la tête : « "+(contre?"Tes propres pièces se contredisent.":srcs.size<2?"Tout ça vient de la même source. Il m'en faut deux.":"Ça désigne encore plusieurs personnes.")+" »",appris:["S'il est coupable, il sera désormais sur ses gardes."]}); }
+  if(valide) return aller({t:"issue",titre:"Un alibi",por:[k,"indignation"],cls:"mid",xp:null,texte:"Vos pièces se tenaient. Mais "+Pz.nom+" prouve où il était chaque soir de contact. L'un de vos témoins s'est trompé, de bonne foi. Orsan ne vous en veut pas.",appris:["Une pièce sincère peut être fausse. Laquelle ?","Le véritable informateur sait maintenant qu'on le cherche."]});
+  if(k===E.qui){ if(Pz.adj) G.relation=Math.max(0,G.relation-1); return aller({t:"issue",titre:"Il nie",por:[k,"neutre"],cls:"mid",xp:null,texte:Pz.Nom+" nie tout, calmement. Orsan secoue la tête : « "+(contre?"Tes propres pièces se contredisent.":srcs.size<2?"Tout ça vient de la même source. Il m'en faut deux.":"Ça désigne encore plusieurs personnes.")+" »",appris:["S'il est coupable, il sera désormais sur ses gardes."]}); }
   G.relation=Math.max(0,G.relation-(Pz.adj?2:1)); S.muets[k]=true; S.accuses=(S.accuses||[]).concat(k);
-  return aller({t:"issue",titre:"Une accusation de trop",cls:"bad",xp:null,texte:Pz.Nom+" passe une journée aux arrêts, puis Orsan lève l'accusation. "+Pz.Nom+" ne vous adressera plus la parole"+(k==="ysolde"?", et ne portera plus rien pour vous":"")+". Et quelque part, quelqu'un a compris qu'on le cherchait.",appris:["Confiance d'Orsan −"+(Pz.adj?2:1)+".","Le véritable informateur se méfie : ses réactions deviendront moins fiables."]}); }
+  return aller({t:"issue",titre:"Une accusation de trop",por:[k,"indignation"],cls:"bad",xp:null,texte:Pz.Nom+" passe une journée aux arrêts, puis Orsan lève l'accusation. "+Pz.Nom+" ne vous adressera plus la parole"+(k==="ysolde"?", et ne portera plus rien pour vous":"")+". Et quelque part, quelqu'un a compris qu'on le cherchait.",appris:["Confiance d'Orsan −"+(Pz.adj?2:1)+".","Le véritable informateur se méfie : ses réactions deviendront moins fiables."]}); }
 
 // ===== v0.9.4 · Démasquer, c'est obtenir une vérité ; retourner, c'est entrer dans une relation de pouvoir =====
 const MOTIF={aubergiste:["peur","peur"],sergent:["argent","argent"],maelys:["conviction","argent"],darian:["conviction","peur"],ysolde:["strategie","strategie"]};
@@ -345,26 +345,26 @@ const mot=k=>MOTS[k][doctrinal()?0:1];
 const statut=k=>(S.statut||{})[k]||null;
 function setStatut(k,v){ (S.statut=S.statut||{})[k]=v; if(v==="detenu"||v==="cache") S.muets[k]=true; }
 function rConfront(){ const k=S.scene.k, P=SUSPECTS[k];
-  return `<div class="card bad"><div class="eyebrow">Face à face · avant Orsan</div><h2>${esc(P.Nom)} ne peut plus nier</h2><p>${esc(mot(k))}</p>
+  return `<div class="card bad"><div class="withp">${portrait(k,"demasque")}<div><div class="eyebrow">Face à face · avant Orsan</div><h2>${esc(P.Nom)} ne peut plus nier</h2></div></div><p>${esc(mot(k))}</p>
   <p class="small muted">Vous êtes seul à le savoir, pour quelques heures encore.</p>
   <div class="acts">${actBtn("cf-denoncer","Le livrer à Orsan","La vérité éclate. Varek perd ses yeux au village.","")}${actBtn("cf-marchander","Marchander votre silence","Qu'il continue de renseigner Varek, mais qu'il travaille pour vous.","risqué")}${actBtn("cf-suspendre","Interrompre, et revenir plus tard","Il saura que vous détenez des preuves contre lui.","sans temps")}</div></div>`; }
 function denoncer(k){ const E=S.espion,G=S.garnison,P=SUSPECTS[k]; E.actif=false; E.demasque=true; G.relation+=2; renomRoute(8,"un informateur de Varek démasqué");
   if(P.adj) G[k]="parti"; setStatut(k,"detenu");
-  return aller({t:"issue",titre:"L'informateur est livré",cls:"gold",texte:P.Nom+" est conduit devant Orsan."+(P.adj?" Orsan lui retire son insigne et "+(k==="maelys"?"la":"le")+" fait enfermer sous la Guilde : la garnison perd un défenseur, mais Varek perd ses yeux.":" Orsan "+(k==="ysolde"?"la":"le")+" fait garder sous la Guilde."),appris:["Varek ne connaît plus les départs d'Orsan : sa menace baisse.","Orsan vous fait pleinement confiance. Il veut vous parler."],suite:"role"}); }
+  return aller({t:"issue",titre:"L'informateur est livré",por:[k,"demasque"],cls:"gold",texte:P.Nom+" est conduit devant Orsan."+(P.adj?" Orsan lui retire son insigne et "+(k==="maelys"?"la":"le")+" fait enfermer sous la Guilde : la garnison perd un défenseur, mais Varek perd ses yeux.":" Orsan "+(k==="ysolde"?"la":"le")+" fait garder sous la Guilde."),appris:["Varek ne connaît plus les départs d'Orsan : sa menace baisse.","Orsan vous fait pleinement confiance. Il veut vous parler."],suite:"role"}); }
 const rangJ=()=>acad()?S.rang:(S.mentor?S.rang:-1);
 const rangAdj=k=>S.garnison[k]==="S"?3:2;
 function retourner(k,fiab,note){ const E=S.espion; if(S.confrontEnSuspens) S.confrontEnSuspens[k]=false; E.retourne=true; S.agent={k,motif:motif(k),fiab,etat:"actif",dernier:S.jour,rapport:null}; S.varek.soupcon=S.varek.soupcon||0;
   perso("J'ai retourné "+SUSPECTS[k].nom+". Il renseigne toujours Varek, mais il travaille pour moi.");
-  return aller({t:"issue",titre:"Un agent double",cls:"gold",xp:null,texte:note,appris:["Votre agent vous rapportera ce qu'il apprend des projets de Varek. À vous de choisir quoi en faire.","Si Varek remarque trop d'opérations ratées, il soupçonnera une fuite."]}); }
+  return aller({t:"issue",titre:"Un agent double",por:[k,"neutre"],cls:"gold",xp:null,texte:note,appris:["Votre agent vous rapportera ce qu'il apprend des projets de Varek. À vous de choisir quoi en faire.","Si Varek remarque trop d'opérations ratées, il soupçonnera une fuite."]}); }
 function marchander(k){ const P=SUSPECTS[k], m=motif(k), G=S.garnison;
   if(P.adj&&rangJ()<rangAdj(k)){
     if(!acad()&&!S.mentor&&S.renom>=60&&Math.random()<.5) return retourner(k,FIAB[m]-.15,P.Nom+" vous jauge. Votre réputation le fait hésiter, pas votre autorité. « Je vous dirai ce que je veux bien dire. » Une collaboration limitée.");
     if(Math.random()<.5){ G.relation=Math.max(0,G.relation-2); S.espion.alerte=true; avancer(6);
-      return aller({t:"issue",titre:"Dénoncé le premier",cls:"bad",xp:null,texte:P.Nom+" ne vous laisse pas le temps : il court chez Orsan et vous accuse de chantage. Vous passez trois jours aux arrêts avant d'être relâché, faute de preuve. Lui reste en place.",appris:["Un adjoint d'un rang supérieur au vôtre ne se laisse pas tenir.","Trois jours perdus. Confiance d'Orsan −2."]}); }
+      return aller({t:"issue",titre:"Dénoncé le premier",por:[k,"indignation"],cls:"bad",xp:null,texte:P.Nom+" ne vous laisse pas le temps : il court chez Orsan et vous accuse de chantage. Vous passez trois jours aux arrêts avant d'être relâché, faute de preuve. Lui reste en place.",appris:["Un adjoint d'un rang supérieur au vôtre ne se laisse pas tenir.","Trois jours perdus. Confiance d'Orsan −2."]}); }
     const c=ennemi("adjoint",P.Nom,Math.max(S.niv+2,20),"ruse"); c.adjK=k; c.lignes=[["them",P.Nom+" tire son épée. « Personne ne saura. »"]]; return engagerC(c); }
   if(m==="argent"){ if((S.or||0)>=60){ S.or-=60; return retourner(k,FIAB[m],P.Nom+" compte les pièces deux fois. « Varek paie, vous payez. Je vous dirai ce qu'il prépare. »"); }
-    return aller({t:"issue",titre:"Pas sans contrepartie",cls:"mid",xp:null,texte:P.Nom+" hausse les épaules. « Varek paie. Vous, vous menacez. » Il faudrait 60 pièces d'or pour le convaincre.",appris:["Vous pouvez encore le livrer à Orsan, ou revenir avec de l'or."],suite:"confront-"+k}); }
-  if(m==="conviction"&&Math.random()<.5){ return aller({t:"issue",titre:"Il refuse",cls:"mid",xp:null,texte:P.Nom+" relève la tête. « Livrez-moi. Je préfère la caserne à la trahison. »",appris:["Il ne travaillera jamais pour vous."],suite:"denonce-"+k}); }
+    return aller({t:"issue",titre:"Pas sans contrepartie",por:[k,"demasque"],cls:"mid",xp:null,texte:P.Nom+" hausse les épaules. « Varek paie. Vous, vous menacez. » Il faudrait 60 pièces d'or pour le convaincre.",appris:["Vous pouvez encore le livrer à Orsan, ou revenir avec de l'or."],suite:"confront-"+k}); }
+  if(m==="conviction"&&Math.random()<.5){ return aller({t:"issue",titre:"Il refuse",por:[k,"demasque"],cls:"mid",xp:null,texte:P.Nom+" relève la tête. « Livrez-moi. Je préfère la caserne à la trahison. »",appris:["Il ne travaillera jamais pour vous."],suite:"denonce-"+k}); }
   if(m==="strategie") return retourner(k,FIAB[m],"Ysolde vous resserre une tisane. « Vous croyez me tenir ? Disons plutôt que nos intérêts se croisent. Je vous dirai ce qu'il prépare. Pas tout. »");
   return retourner(k,FIAB[m],P.Nom+" baisse les yeux. « D'accord. Je continuerai de lui parler, et je vous dirai tout. »"); }
 function finAdjoint(issue){ const c=S.scene.c, k=c.adjK;
@@ -406,7 +406,7 @@ function carteAgent(){ const A=S.agent; if(!A||A.etat==="compromis") return ""; 
   const etat=A.etat==="soupconne"?"Il se sait surveillé.":"Sa couverture tient.";
   const b=R&&!R.choix&&S.jour<R.jour?actBtn("ag-rien","Ne rien faire","Personne ne saura que vous saviez.","sûr")+actBtn("ag-veille","Monter la garde vous-même","Vous défendrez la cible. Si vous la sauvez, cela peut passer pour de la chance.","risqué")+actBtn("ag-guilde","Prévenir la Guilde anonymement","La Guilde sera prête. Varek remarquera que son plan était connu.",""):"";
   const b2=RV&&!RV.choix&&S.jour<=RV.jour?actBtn("agr-rien","Convoi : ne rien faire","","sûr")+actBtn("agr-attaque","Attaquer le convoi vous-même","Une nuit sur la route du nord.","risqué")+actBtn("agr-guilde","Signaler le convoi à la Guilde","Anonymement. Varek se demandera comment on savait.",""):"";
-  return `<div class="lieu"><div><div class="eyebrow">Votre agent double</div><h3>${esc(P.Nom)}</h3></div><p class="small muted">${etat}${R&&R.choix?" Votre décision pour le jour "+R.jour+" : "+({rien:"ne rien faire",veille:"monter la garde",guilde:"prévenir la Guilde"})[R.choix]+".":""}</p>${b?`<div class="acts">${b}</div>`:""}${b2?`<p class="small">Convoi du fort, nuit du jour ${RV.jour} :</p><div class="acts">${b2}</div>`:""}</div>`; }
+  return `<div class="lieu"><div class="withp">${portrait(A.k,A.etat==="soupconne"?"mefiance":"neutre")}<div><div class="eyebrow">Votre agent double</div><h3>${esc(P.Nom)}</h3></div></div><p class="small muted">${etat}${R&&R.choix?" Votre décision pour le jour "+R.jour+" : "+({rien:"ne rien faire",veille:"monter la garde",guilde:"prévenir la Guilde"})[R.choix]+".":""}</p>${b?`<div class="acts">${b}</div>`:""}${b2?`<p class="small">Convoi du fort, nuit du jour ${RV.jour} :</p><div class="acts">${b2}</div>`:""}</div>`; }
 function agentChoixRavito(a){ const R=S.agent.ravito; if(!R) return; R.choix=a; aller({t:"issue",titre:"Décision prise",cls:"mid",xp:null,texte:a==="rien"?"Vous laissez passer le convoi.":a==="attaque"?"Vous serez sur la route du nord.":"Un pli sans signature partira pour la Guilde.",appris:[]}); }
 function agentChoix(a){ const R=S.agent.rapport; if(!R) return; R.choix=a; aller({t:"issue",titre:"Décision prise",cls:"mid",xp:null,texte:a==="rien"?"Vous gardez l'information pour vous.":a==="veille"?"Vous serez là, le jour venu.":"Un pli sans signature partira ce soir pour la Guilde.",appris:[]}); }
 // Appelé au moment où Varek frappe : la décision du joueur peut déjouer l'opération.
@@ -442,9 +442,9 @@ const VK={ intro:{infil:()=>"Vous poussez la porte de sa chambre dans le noir. V
   offre:()=>doctrinal()?"« Aide-moi à faire parler Orsan. Devant la Guilde, devant l'Académie. Ensuite, je partirai. »":"« Aide-moi à écarter Orsan. Sans lui, la Guilde se divise, et personne n'a besoin de mourir au gué. »"};
 function rVarekNuit(){ const sc=S.scene, R=S.rdv;
   if(sc.st===0&&R.vu) sc.st=1, sc.msg="« Tu as réfléchi ? » Il n'a pas bougé depuis la dernière fois.";
-  if(sc.st===0) return `<div class="card night"><div class="eyebrow">${R.route==="infil"?"Fort de Varek · sa chambre":"Le vieux moulin · de nuit"}</div><h2>Varek</h2><p>${VK.intro[R.route]()}</p>
+  if(sc.st===0) return `<div class="card night"><div class="withp">${portrait("varek","neutre")}<div><div class="eyebrow">${R.route==="infil"?"Fort de Varek · sa chambre":"Le vieux moulin · de nuit"}</div><h2>Varek</h2></div></div><p>${VK.intro[R.route]()}</p>
     <div class="acts">${actBtn("vkn-citer","Lui exposer ce que vous savez, en nommant votre source","Il saura que son informateur travaille pour vous.","risqué")}${actBtn("vkn-taire","Lui exposer ce que vous savez, sans votre source","Il cherchera d'où vous le tenez.","")}${actBtn("vkn-ecouter","Le laisser parler","","")}</div></div>`;
-  return `<div class="card night"><div class="eyebrow">${R.route==="infil"?"Fort de Varek · sa chambre":"Le vieux moulin · de nuit"}</div><h2>Ce qu'il veut</h2><p>${esc(sc.msg||"")}</p><p>${VK.intentions()}</p><p>${VK.offre()}</p>
+  return `<div class="card night"><div class="withp">${portrait("varek",doctrinal()?"trahison":"defi")}<div><div class="eyebrow">${R.route==="infil"?"Fort de Varek · sa chambre":"Le vieux moulin · de nuit"}</div><h2>Ce qu'il veut</h2></div></div><p>${esc(sc.msg||"")}</p><p>${VK.intentions()}</p><p>${VK.offre()}</p>
     <p class="small muted">Ce qu'il dit est dans vos archives. Rien ne vous oblige à le croire.</p>
     <div class="acts">${actBtn("vkn-partir","Partir sans un mot","","")}${actBtn("vkn-refuser","Refuser, mais garder le contact","« La porte reste ouverte », dira-t-il.","")}${actBtn("vkn-pacte","Accepter de faire tomber Orsan","Un pacte avec Varek. Il sert d'abord ses intérêts.","risqué")}${R.route==="infil"?actBtn("vkn-tuer","Tenter de le tuer","Il est désarmé. Son lieutenant dort à côté.","mortel"):""}</div></div>`; }
 function varekNuitChoix(a){ const sc=S.scene, R=S.rdv=S.rdv||{}, V=S.varek, A=S.agent, P=A?SUSPECTS[A.k]:null;
@@ -459,14 +459,14 @@ function varekNuitChoix(a){ const sc=S.scene, R=S.rdv=S.rdv||{}, V=S.varek, A=S.
     perso("J'ai vu Varek, de nuit. Il m'a dit ce qu'il voulait, et m'a proposé de faire tomber Orsan.");
     return aller({t:"varekNuit",st:1,msg}); }
   const j0=S.jour; R.vu=true; R.fait=true; avancer(1); if(a!=="refuser") R.ferme=true;
-  if(a==="partir") return aller({t:"issue",titre:"Sans un mot",cls:"night",xp:null,texte:"Vous vous levez et partez. Il ne vous retient pas. « Tu reviendras. Ils reviennent tous. »",appris:[]});
-  if(a==="refuser"){ if(!R.contact) V.respect++; R.contact=true; R.prochaine=j0+3; return aller({t:"issue",titre:"La porte reste ouverte",cls:"night",xp:null,texte:"« Non. » Il hoche la tête, sans colère. « La porte reste ouverte. Pas longtemps. »",appris:["Vous pourrez revenir au moulin dans trois jours."]}); }
+  if(a==="partir") return aller({t:"issue",titre:"Sans un mot",por:["varek","neutre"],cls:"night",xp:null,texte:"Vous vous levez et partez. Il ne vous retient pas. « Tu reviendras. Ils reviennent tous. »",appris:[]});
+  if(a==="refuser"){ if(!R.contact) V.respect++; R.contact=true; R.prochaine=j0+3; return aller({t:"issue",titre:"La porte reste ouverte",por:["varek","respect"],cls:"night",xp:null,texte:"« Non. » Il hoche la tête, sans colère. « La porte reste ouverte. Pas longtemps. »",appris:["Vous pourrez revenir au moulin dans trois jours."]}); }
   if(a==="pacte"){ R.pacte=true; const om=orsanMent(), faux=!doctrinal();
     R.doc=faux?"faux":om?"signe":"commission";
     addInfo({id:"vk-rapport",sujet:"varek",texte:R.doc==="commission"?"Copie du rapport de la commission qui a radié Varek, remise par Varek. Orsan ne l'a pas signé, mais son nom figure parmi les témoins présents.":"Copie du rapport de radiation de Varek, avec la signature d'Orsan, remise par Varek.",source:"Varek",sk:"varek",vrai:!faux});
     if(doctrinal()) V.treve=S.jour+5; else { V.utilise=true; V.opPacte=j0+2; }
     perso("J'ai accepté le marché de Varek. Il m'a remis "+(R.doc==="commission"?"le rapport de la commission : Orsan n'a pas signé, mais il figure parmi les témoins.":"une copie du rapport, signée d'Orsan.")+(doctrinal()?" Il promet de ne plus toucher au village pendant cinq jours.":""));
-    return aller({t:"issue",titre:"Un pacte",cls:"bad",xp:null,texte:"Il sort un papier plié d'une sacoche. "+(R.doc==="commission"?"« Le rapport de la commission. Ce n'est pas sa signature. Lis la liste des témoins. »":"« Le rapport. Avec sa signature. Montre-le à qui tu veux. »")+(doctrinal()?" « Et pendant cinq jours, personne ne sera enlevé. Tu as ma parole. »":" Il sourit. « Fais-en bon usage. »"),appris:["Copie du rapport ajoutée à vos archives. Est-elle authentique ? Quelqu'un qui connaît les papiers de l'Académie saurait le dire.",doctrinal()?"Trêve de cinq jours.":"Vous ne savez pas encore ce que Varek fera de votre accord."]}); }
+    return aller({t:"issue",titre:"Un pacte",por:["varek","defi"],cls:"bad",xp:null,texte:"Il sort un papier plié d'une sacoche. "+(R.doc==="commission"?"« Le rapport de la commission. Ce n'est pas sa signature. Lis la liste des témoins. »":"« Le rapport. Avec sa signature. Montre-le à qui tu veux. »")+(doctrinal()?" « Et pendant cinq jours, personne ne sera enlevé. Tu as ma parole. »":" Il sourit. « Fais-en bon usage. »"),appris:["Copie du rapport ajoutée à vos archives. Est-elle authentique ? Quelqu'un qui connaît les papiers de l'Académie saurait le dire.",doctrinal()?"Trêve de cinq jours.":"Vous ne savez pas encore ce que Varek fera de votre accord."]}); }
   if(a==="tuer"){ const c=ennemi("lieutenant","Lieutenant de Varek",Math.max(S.niv+2,varekNiv()-2),"ruse"); c.lignes=[["them","La porte s'ouvre à la volée. Son lieutenant, épée nue. Varek, lui, ne bouge pas."]]; return engagerC(c); } }
 function finLieutenant(issue){ if(issue==="victoire"){ S.varek.crainte=true; perso("J'ai vaincu le lieutenant de Varek dans sa propre chambre, puis j'ai fui."); return aller({t:"issue",titre:"Vous fuyez",cls:"mid",texte:"Le lieutenant tombe. Varek a déjà décroché son épée. Vous sautez par la fenêtre et disparaissez dans le noir.",xp:null,appris:["Varek vous craint désormais. Il ne vous fera plus jamais confiance."]}); }
   S.pv=Math.round(pvMax()*.3); return aller({t:"issue",titre:"Capturé",cls:"bad",texte:"Le lieutenant vous désarme. On vous traîne dans une cellule. Varek passe devant la grille sans un mot.",xp:null,appris:[],suite:"cellule"}); }
@@ -474,39 +474,39 @@ function finLieutenant(issue){ if(issue==="victoire"){ S.varek.crainte=true; per
 function ysoldeRapport(){ const i=S.infos.find(x=>x.id==="vk-rapport"); if(!i||i.verifY) return; i.verifY=true; const juste=Math.random()<.85, dit=juste?i.vrai:!i.vrai;
   const com=S.rdv&&S.rdv.doc==="commission", vraiTxt=com?"Le papier et le sceau de la commission. Authentique. Orsan était là, son nom le dit. Ce qu'il savait, ce papier ne le dit pas.":"Le papier, le sceau, la main d'Orsan. C'est authentique.";
   addInfo({id:"ys-rapport",sujet:"varek",texte:"Ysolde, après avoir examiné la copie du rapport : « "+(dit?vraiTxt:"Le sceau est trop net, et cette main n'est pas la bonne. C'est un faux, et un bon.")+" »",source:"Ysolde",sk:"ysolde",vrai:juste});
-  return aller({t:"issue",titre:"Ysolde examine le rapport",cls:"mid",xp:null,texte:"Elle le tient longtemps à la lumière. "+(dit?(com?"« C'est authentique. » Elle pose le doigt sur la liste des témoins. « Orsan était dans la salle. Ce qu'il savait, ce papier ne le dit pas. »":"« C'est authentique. » Elle replie le papier sans un mot de plus sur Orsan."):"« C'est un faux. » Elle sourit à peine. « Il a toujours su ce que les gens voulaient voir. »"),appris:["Ajouté à vos archives."]}); }
+  return aller({t:"issue",titre:"Ysolde examine le rapport",por:["ysolde","mefiance"],cls:"mid",xp:null,texte:"Elle le tient longtemps à la lumière. "+(dit?(com?"« C'est authentique. » Elle pose le doigt sur la liste des témoins. « Orsan était dans la salle. Ce qu'il savait, ce papier ne le dit pas. »":"« C'est authentique. » Elle replie le papier sans un mot de plus sur Orsan."):"« C'est un faux. » Elle sourit à peine. « Il a toujours su ce que les gens voulaient voir. »"),appris:["Ajouté à vos archives."]}); }
 // ===== v0.9.2 · Ysolde : une habitante de Valdren, d'abord =====
 function ysoldeLieu(){ if(S.moment===1) return S.jour%3===0?null:"l'auberge du Gué"; return S.jour%2?"la Guilde":"la forge d'Ivan"; }
 const Y=()=>S.ysolde=S.ysolde||{parle:0,varek:0,jour:0,news:0,msg:-9};
 const Y_LIGNES=["« Les convois, voyez-vous, c'est comme les gens : on sait tout d'eux en regardant leurs retards. »","Elle vous sert une tisane sans vous demander votre avis. « Vous avez l'air de quelqu'un qui dort mal. »","« Orsan m'a fait sortir de ma retraite. Je n'ai jamais su lui dire non. Un défaut. »","« Vous écoutez plus que vous ne parlez. C'est rare, à votre âge. »","Elle classe des plis sans les regarder. « Le jour où une lettre arrivera en avance, je saurai que quelque chose ne va pas. »"];
 function carteYsolde(){ const L=ysoldeLieu(); if(!L) return ""; const y=Y(), deja=y.jour===S.jour;
-  if(statut("ysolde")==="detenu") return `<div class="lieu"><div><div class="eyebrow">La caserne</div><h3>Ysolde</h3></div><p class="small muted">Elle est gardée à la caserne. On dit qu'elle y reçoit, l'air de rien, la moitié du village.</p></div>`;
+  if(statut("ysolde")==="detenu") return `<div class="lieu"><div class="withp">${portrait("ysolde","froideur")}<div><div class="eyebrow">La caserne</div><h3>Ysolde</h3></div></div><p class="small muted">Elle est gardée à la caserne. On dit qu'elle y reçoit, l'air de rien, la moitié du village.</p></div>`;
   if(statut("ysolde")==="cache") return "";
-  if(S.muets.ysolde) return `<div class="lieu"><div><div class="eyebrow">${Maj(L)}</div><h3>Ysolde</h3></div><p class="small muted">Elle vous salue d'un signe de tête, sans s'arrêter.</p></div>`;
+  if(S.muets.ysolde) return `<div class="lieu"><div class="withp">${portrait("ysolde","mefiance")}<div><div class="eyebrow">${Maj(L)}</div><h3>Ysolde</h3></div></div><p class="small muted">Elle vous salue d'un signe de tête, sans s'arrêter.</p></div>`;
   const rap=S.infos.find(x=>x.id==="vk-rapport"&&!x.verifY);
-  return `<div class="lieu"><div><div class="eyebrow">${Maj(L)}</div><h3>Ysolde</h3></div><p class="small muted">Une vieille dame qui organise les convois et les plis de la Guilde.</p><div class="acts">${rap?actBtn("ys-rapport","Lui montrer la copie du rapport","Elle connaît les papiers de l'Académie.","sans temps"):""}${actBtn("ys-bavarder","Bavarder","","sans temps",deja?"Elle est occupée. Revenez demain.":false)}${actBtn("ys-routes","Demander des nouvelles des routes","","sans temps",y.news===S.jour?"Déjà fait aujourd'hui.":false)}${actBtn("ys-message","Lui confier un message pour Orsan","Elle le portera sans dire de qui il vient.","sans temps",S.jour-y.msg<3?"Elle porte déjà le vôtre.":false)}${actBtn("ys-varek","Évoquer Varek","","sans temps",deja?"Pas aujourd'hui.":false)}${S.infos.some(i=>i.id==="ysolde-dossier")&&!y.papiers?actBtn("ys-papiers","Lui demander ses papiers de l'Académie","Elle a dit les avoir gardés. Pas pour vous. Pas encore.","sans temps",deja?"Pas aujourd'hui.":false):""}</div></div>`; }
+  return `<div class="lieu"><div class="withp">${portrait("ysolde","neutre")}<div><div class="eyebrow">${Maj(L)}</div><h3>Ysolde</h3></div></div><p class="small muted">Une femme aux cheveux d'argent qui organise les convois et les plis de la Guilde.</p><div class="acts">${rap?actBtn("ys-rapport","Lui montrer la copie du rapport","Elle connaît les papiers de l'Académie.","sans temps"):""}${actBtn("ys-bavarder","Bavarder","","sans temps",deja?"Elle est occupée. Revenez demain.":false)}${actBtn("ys-routes","Demander des nouvelles des routes","","sans temps",y.news===S.jour?"Déjà fait aujourd'hui.":false)}${actBtn("ys-message","Lui confier un message pour Orsan","Elle le portera sans dire de qui il vient.","sans temps",S.jour-y.msg<3?"Elle porte déjà le vôtre.":false)}${actBtn("ys-varek","Évoquer Varek","","sans temps",deja?"Pas aujourd'hui.":false)}${S.infos.some(i=>i.id==="ysolde-dossier")&&!y.papiers?actBtn("ys-papiers","Lui demander ses papiers de l'Académie","Elle a dit les avoir gardés. Pas pour vous. Pas encore.","sans temps",deja?"Pas aujourd'hui.":false):""}</div></div>`; }
 function ysoldeChoix(a){ const y=Y();
   if(a==="bavarder"){ y.jour=S.jour; y.parle++; const force=S.niv>=25&&(S.stats.obs||0)<3;
-    return aller({t:"issue",titre:"Ysolde",cls:"mid",xp:null,texte:force&&y.parle===2?"Elle vous détaille de haut en bas. « Vous êtes peut-être capable de vaincre dix hommes. Mais savez-vous lequel des dix vous ment ? »":Y_LIGNES[(y.parle-1)%Y_LIGNES.length],appris:[]}); }
+    return aller({t:"issue",titre:"Ysolde",por:["ysolde",force&&y.parle===2?"amusement":"bienveillance"],cls:"mid",xp:null,texte:force&&y.parle===2?"Elle vous détaille de haut en bas. « Vous êtes peut-être capable de vaincre dix hommes. Mais savez-vous lequel des dix vous ment ? »":Y_LIGNES[(y.parle-1)%Y_LIGNES.length],appris:[]}); }
   if(a==="routes"){ y.news=S.jour; const C=S.convoi;
     if(C&&!y.bram){ y.bram=true; addInfo({id:"ysolde-route",sujet:"varek",texte:"Ysolde : « Bram n'aurait jamais pris la route du nord avec une telle cargaison. Pas sans raison. Et certainement pas sans en avertir quelqu'un. »",source:"Ysolde",sk:"ysolde",vrai:true});
-      return aller({t:"issue",titre:"Une anomalie",cls:"ok",xp:null,texte:"Ysolde pose sa plume. « Bram n'aurait jamais pris la route du nord avec une telle cargaison. Pas sans raison. Et certainement pas sans en avertir quelqu'un. »",appris:["Ajouté à vos archives."]}); }
+      return aller({t:"issue",titre:"Une anomalie",por:["ysolde","mefiance"],cls:"ok",xp:null,texte:"Ysolde pose sa plume. « Bram n'aurait jamais pris la route du nord avec une telle cargaison. Pas sans raison. Et certainement pas sans en avertir quelqu'un. »",appris:["Ajouté à vos archives."]}); }
     const L=sujetsEcoute().filter(x=>x.vrai&&["raid","foret","dragon"].includes(x.t)), x=L.length?pick(L):null;
     if(x) addInfo({id:"ysolde-"+x.t,sujet:x.sujet,texte:x.txt,source:"Ysolde (nouvelles des routes)",sk:"ysolde",vrai:true});
-    return aller({t:"issue",titre:"Les routes",cls:"mid",xp:null,texte:x?"Ysolde vous résume les nouvelles des messagers. "+x.txt:"« Rien qui vaille d'être répété. C'est déjà une nouvelle. »",appris:x?["Ajouté à vos archives."]:[]}); }
-  if(a==="message"){ y.msg=S.jour; S.garnison.relation++; return aller({t:"issue",titre:"Un pli pour Orsan",cls:"ok",xp:null,texte:"Ysolde glisse votre message parmi les siens. « Il saura ce qu'il doit savoir. Pas de qui ça vient. »",appris:["Orsan reçoit votre avis : confiance +1."]}); }
+    return aller({t:"issue",titre:"Les routes",por:["ysolde","neutre"],cls:"mid",xp:null,texte:x?"Ysolde vous résume les nouvelles des messagers. "+x.txt:"« Rien qui vaille d'être répété. C'est déjà une nouvelle. »",appris:x?["Ajouté à vos archives."]:[]}); }
+  if(a==="message"){ y.msg=S.jour; S.garnison.relation++; return aller({t:"issue",titre:"Un pli pour Orsan",por:["ysolde","bienveillance"],cls:"ok",xp:null,texte:"Ysolde glisse votre message parmi les siens. « Il saura ce qu'il doit savoir. Pas de qui ça vient. »",appris:["Orsan reçoit votre avis : confiance +1."]}); }
   if(a==="rapport") return ysoldeRapport();
   if(a==="papiers"){ y.jour=S.jour; const raison=(S.rdv&&S.rdv.vu)||S.infos.some(i=>["vk-orsan","recitVarek","jv-orsan"].includes(i.id));
-    if(!raison) return aller({t:"issue",titre:"Ysolde",cls:"night",xp:null,texte:"« Pour y chercher quoi ? » Elle referme son écritoire. « Revenez quand vous saurez ce que vous cherchez. »",appris:[]});
+    if(!raison) return aller({t:"issue",titre:"Ysolde",por:["ysolde","froideur"],cls:"night",xp:null,texte:"« Pour y chercher quoi ? » Elle referme son écritoire. « Revenez quand vous saurez ce que vous cherchez. »",appris:[]});
     y.papiers=true; addInfo({id:"ys-liste",sujet:"varek",texte:"Liste des présents à la commission qui a radié Varek, gardée par Ysolde : le nom d'Orsan y figure.",source:"Ysolde, ses papiers de l'Académie",sk:"ysolde",vrai:true});
     perso("Ysolde m'a donné une page de son dossier : la liste des présents à la commission. Orsan y était. Le reste, elle le garde.");
-    return aller({t:"issue",titre:"Une page jaunie",cls:"ok",xp:null,texte:"Elle sort une feuille d'un coffret, et une seule. « La liste des présents à la commission. Le reste, je le garde. » Elle vous la tend sans la lâcher tout de suite. « Je ne vous la donne pas pour perdre Orsan. Je vous la donne pour qu'on entende Varek, une fois. »",appris:["Ajouté à vos archives. Ce papier prouve une présence, pas une signature."]}); }
+    return aller({t:"issue",titre:"Une page jaunie",por:["ysolde","faille"],cls:"ok",xp:null,texte:"Elle sort une feuille d'un coffret, et une seule. « La liste des présents à la commission. Le reste, je le garde. » Elle vous la tend sans la lâcher tout de suite. « Je ne vous la donne pas pour perdre Orsan. Je vous la donne pour qu'on entende Varek, une fois. »",appris:["Ajouté à vos archives. Ce papier prouve une présence, pas une signature."]}); }
   if(a==="varek"&&S.rdv&&S.rdv.vu&&!y.apresRdv){ y.jour=S.jour; y.apresRdv=true; const t=doctrinal()?"Vous lui dites que vous l'avez vu. Elle se tait longtemps. « Il dit vrai sur l'Académie. Sur lui-même, je ne sais plus. »":"Vous lui dites que vous l'avez vu. « Il t'a dit ce que tu voulais entendre. C'était déjà son talent à seize ans. » Elle n'ajoute rien."; perso("Ysolde, sur ma rencontre avec Varek : « "+t.split("« ")[1].split(" »")[0]+" »"); return aller({t:"issue",titre:"Ysolde",cls:"night",xp:null,texte:t,appris:[]}); }
   if(a==="varek"){ y.jour=S.jour; y.varek++; const t=y.varek===1?"Elle se tait un instant. « Varek… On en dit beaucoup. Peu le connaissent. » Puis elle parle d'autre chose.":
       doctrinal()?(y.varek===2?"« L'Académie a la mémoire courte quand ça l'arrange. » Elle n'en dira pas plus.":"Elle regarde longtemps vers le nord. « Il y a des fautes qu'on ne répare pas en les oubliant. »"):(y.varek===2?"« Il n'a pas toujours été ce qu'on raconte. » Sa voix se brise à peine.":"« Je ne pardonne pas ce qu'il fait. Je me souviens seulement de ce qu'il était. »");
     if(y.varek>=3&&y.msg>0) addInfo({id:"ysolde-dossier",sujet:"fuite",texte:"Ysolde, à mi-voix : « J'ai gardé des papiers de l'Académie. Pas pour vous. Pas encore. »",source:"Ysolde",sk:"ysolde",vrai:true,piste:"ysolde"});
     perso(y.varek===1?"Ysolde a réagi étrangement quand j'ai parlé de Varek.":"Ysolde, encore, sur Varek : « "+t.split("« ")[1]?.split(" »")[0]+" »");
-    return aller({t:"issue",titre:"Ysolde",cls:"night",xp:null,texte:t,appris:[]}); } }
+    return aller({t:"issue",titre:"Ysolde",por:["ysolde",y.varek>=2?"faille":"neutre"],cls:"night",xp:null,texte:t,appris:[]}); } }
 function preparer(k){ S.plantes[REMEDES[k].cout]--; S.remedes[k]++; S.scene.msg="Hilda pile, filtre, et vous tend un flacon : "+REMEDES[k].nom.toLowerCase()+"."; }
 function boire(k){ S.remedes[k]--;
   if(k==="baume"||k==="tisane"){ S.pv=Math.min(pvMax(),S.pv+Math.round(pvMax()*(k==="baume"?.4:.25))); dire(REMEDES[k].nom+" : vos forces remontent.","good"); }
@@ -683,7 +683,7 @@ function etatDragon(jour,moment){ const D=S.dragon;
 function repos(){ S.camp.eloigne=false; let t;
   if(ferme("aubergiste")){ S.pv=Math.max(S.pv,Math.round(pvMax()*.6)); t="L'auberge du Gué tourne sans son patron : un lit froid, pas de repas. Vous ne récupérez qu'à moitié."; }
   else { S.pv=pvMax(); t="Une nuit à l'auberge du Gué. Vos forces sont revenues."; }
-  if(S.reco.aubergiste&&S.blessure>0){ S.blessure=Math.max(0,S.blessure-2); t+=" L'aubergiste a laissé une bouillotte et un bouillon : votre blessure se referme plus vite."; }
+  if(S.reco.aubergiste&&S.blessure>0){ S.blessure=Math.max(0,S.blessure-2); t+=" Mathurin a laissé une bouillotte et un bouillon : votre blessure se referme plus vite."; }
   dire(t); avancer(1); }
 function ilva(){ const r=S.reco.guerisseuse; S.blessure=0; S.pv=r?pvMax():Math.min(pvMax(),S.pv+Math.round(pvMax()*.5)); S.herbes+=r?3:2;
   dire(r?"Hilda ne vous laisse rien payer. Elle vous a vu vous entraîner à l'aube. Soigné entièrement, trois herbes du marais en poche.":"Hilda vous soigne et vous donne deux herbes contre l'eau du marais.","good"); avancer(1); }
@@ -692,7 +692,7 @@ function forge(secret){ S.obj.ecailles--; S.obj.cuirasse++; const dv=[0,12,18][M
   else { dire("Le forgeron travaille l'écaille devant tout le marché. Cuirasse d'écaille : défense +"+dv+".","good"); renomRoute(25,"une écaille de dragon sur l'enclume"); avancer(1); } }
 
 function lecon(){ S.orsan++; S.leconJour=S.jour; const g=gagnerXP(40); avancer(1);
-  aller({t:"issue",titre:"Leçon du capitaine Orsan",cls:"ok",xp:{combat:0,risque:0,decouverte:0,maitrise:g.total,g},
+  aller({t:"issue",titre:"Leçon du capitaine Orsan",por:["orsan","confiance"],cls:"ok",xp:{combat:0,risque:0,decouverte:0,maitrise:g.total,g},
     texte:S.orsan===1?"Une matinée dans la cour d'armes, à refaire vingt fois les mêmes ouvertures. « Tout homme formé commence de la même façon. Regarde ses pieds. »":"« Une feinte, c'est un coup qui ne part pas. Ne réponds pas au geste, réponds au poids. » Il vous fait tomber six fois avant que vous compreniez.",
     appris:[S.orsan===1?"Lecture d'école : vous lisez d'emblée la garde de tout combattant formé (brigands, lieutenants, Varek).":"Contre-feinte : votre couverture n'est plus trompée par une feinte. Elle la bloque et prépare la riposte."]}); }
 // ----- la nuit -----
@@ -727,9 +727,9 @@ const chanceSurpris=dragon=>acad()?GARDE_RANG[S.rang||0]:clamp((dragon?.35:.18)-
 function indulgence(dragon){ if(!acad()||S.rang<2) return false; S.nuit.vu=(S.nuit.vu||0)+1;
   if(S.rang>=3){ S.nuit.soupcon=(S.nuit.soupcon||0)+1; dire("Une sentinelle vous a vu passer"+(dragon?" vers la Crête":"")+". Elle salue un rang S et se tait. Mais au matin, on murmure sur vos sorties nocturnes.","rum"); return true; }
   S.nuit.prisA=(S.nuit.prisA||0)+1; if(S.nuit.prisA>=3){ S.nuit.prisA=0; return false; }
-  dire("Le sergent vous reconnaît : rang A. « Je n'ai rien vu. » Encore une fois, et il devra faire son rapport ("+S.nuit.prisA+" / 3).","nuit"); return true; }
+  dire("Hadric, le sergent de garde, vous reconnaît : rang A. « Je n'ai rien vu. » Encore une fois, et il devra faire son rapport ("+S.nuit.prisA+" / 3).","nuit"); return true; }
 function sanction(dragon){ S.stats.surpris++; let txt;
-  if(S.renom>=40) txt="Le sergent de garde vous reconnaît. Une tape sur l'épaule : « Pas vu, pas pris. Rentre. » Votre renom vous vaut un passe-droit.";
+  if(S.renom>=40) txt="Hadric, le sergent de garde, vous reconnaît. Une tape sur l'épaule : « Pas vu, pas pris. Rentre. » Votre renom vous vaut un passe-droit.";
   else if(Math.random()<.5){ S.nuit.bateau=true; txt="Les gardes vous ramènent. Sanction : votre prochain contrat sera une mission bateau, payée moitié."; }
   else { S.nuit.interdictionEntr=2; txt="Les gardes vous ramènent. Sanction : entraînement interdit pendant deux jours."; }
   const ap=[]; S.pend=[];
@@ -1297,13 +1297,13 @@ function parlerOrsan(){ const G=S.garnison; G.conseil=true;
   if(G.relation>=2&&!S.muets.orsan) addInfo({id:"confidence",sujet:"varek",texte:doctrinal()?"Varek a dénoncé un commandant qui revendait les rations des recrues. Le tribunal l'a radié pour insubordination. Orsan était témoin, et s'est tu.":"Varek a battu à mort un prisonnier désarmé. Orsan était là. La proclamation dit vrai, mais elle ne dit pas tout.",sk:"orsan",source:"Orsan, en confidence",vrai:true});
   aller({t:"conseil"}); }
 function parlerFuites(){ const E=S.espion, tr=E.demasque?E.qui:null, trAdj=!!(tr&&SUSPECTS[tr].adj), adj=adjEnPoste();
-  const noms=adj.map(k=>NOM_ADJ[k]).concat(S.role?["toi"]:[],["sergent","aubergiste","ysolde"].filter(k=>!statut(k)&&k!==tr).map(k=>k==="sergent"?"le sergent de garde":k==="aubergiste"?"l'aubergiste":"Ysolde, qui porte mes plis"));
+  const noms=adj.map(k=>NOM_ADJ[k]).concat(S.role?["toi"]:[],["sergent","aubergiste","ysolde"].filter(k=>!statut(k)&&k!==tr).map(k=>k==="sergent"?"Hadric, à la porte":k==="aubergiste"?"Mathurin, qui prépare mes provisions":"Ysolde, qui porte mes plis"));
   const liste=noms.length>1?noms.slice(0,-1).join(", ")+" et "+noms[noms.length-1]:(noms[0]||"plus personne");
-  if(!tr){ addInfo({id:"quisait",sujet:"fuite",texte:"Seuls mes adjoints, le sergent de garde, l'aubergiste, qui prépare mes provisions, et Ysolde, qui porte mes plis, connaissent mes dates de départ. Et je réponds de mes adjoints.",sk:"orsan",source:"Orsan",vrai:!SUSPECTS[S.espion.qui].adj});
-    return aller({t:"issue",titre:"Qui connaît mes départs ?",cls:"mid",texte:"Orsan compte sur ses doigts. « "+Maj(liste)+". Personne d'autre."+(adj.length?" "+(adj.length>1?"Mes adjoints":"Mon adjoint"+(adj[0]==="maelys"?"e":""))+", j'en réponds sur mon rang.":"")+" » Il ne vous regarde pas en le disant.",appris:["Orsan comprend l'institution, pas forcément les hommes : son jugement sur ses adjoints n'est pas une preuve.","Une confidence bien placée, puis deux jours d'observation, peuvent en dire plus qu'un interrogatoire."]}); }
+  if(!tr){ addInfo({id:"quisait",sujet:"fuite",texte:"Seuls mes adjoints, Hadric, le sergent de garde, Mathurin, l'aubergiste, qui prépare mes provisions, et Ysolde, qui porte mes plis, connaissent mes dates de départ. Et je réponds de mes adjoints.",sk:"orsan",source:"Orsan",vrai:!SUSPECTS[S.espion.qui].adj});
+    return aller({t:"issue",titre:"Qui connaît mes départs ?",por:["orsan",trAdj?"mefiance":"neutre"],cls:"mid",texte:"Orsan compte sur ses doigts. « "+Maj(liste)+". Personne d'autre."+(adj.length?" "+(adj.length>1?"Mes adjoints":"Mon adjoint"+(adj[0]==="maelys"?"e":""))+", j'en réponds sur mon rang.":"")+" » Il ne vous regarde pas en le disant.",appris:["Orsan comprend l'institution, pas forcément les hommes : son jugement sur ses adjoints n'est pas une preuve.","Une confidence bien placée, puis deux jours d'observation, peuvent en dire plus qu'un interrogatoire."]}); }
   const elle=tr==="maelys"||tr==="ysolde", N=Maj(NOM_COURT[tr]);
-  if(trAdj) return aller({t:"issue",titre:"Qui connaît mes départs ?",cls:"mid",texte:"Orsan compte sur ses doigts, plus lentement qu'avant. « "+Maj(liste)+". » Il s'arrête. « "+N+" les connaissait aussi. Je répondais "+(elle?"d'elle":"de lui")+" sur mon rang. » Un silence. « Je ne réponds plus de personne sans regarder. »",appris:["Trahi par un adjoint, Orsan ne place plus sa confiance d'office : ses proches doivent la mériter, comme les autres.","Depuis l'arrestation de "+NOM_COURT[tr]+", plus rien ne filtre de ses départs."]});
-  return aller({t:"issue",titre:"Qui connaît mes départs ?",cls:"mid",texte:"Orsan compte sur ses doigts. « "+Maj(liste)+". "+N+" les connaissait aussi : "+(elle?"elle":"il")+" est sous bonne garde, maintenant. »"+(adj.length?" Il ajoute : « "+(adj.length>1?"Mes adjoints":"Mon adjoint"+(adj[0]==="maelys"?"e":""))+", j'en réponds toujours. »":""),appris:["Depuis l'arrestation de "+NOM_COURT[tr]+", plus rien ne filtre de ses départs."]}); }
+  if(trAdj) return aller({t:"issue",titre:"Qui connaît mes départs ?",por:["orsan",trAdj?"mefiance":"neutre"],cls:"mid",texte:"Orsan compte sur ses doigts, plus lentement qu'avant. « "+Maj(liste)+". » Il s'arrête. « "+N+" les connaissait aussi. Je répondais "+(elle?"d'elle":"de lui")+" sur mon rang. » Un silence. « Je ne réponds plus de personne sans regarder. »",appris:["Trahi par un adjoint, Orsan ne place plus sa confiance d'office : ses proches doivent la mériter, comme les autres.","Depuis l'arrestation de "+NOM_COURT[tr]+", plus rien ne filtre de ses départs."]});
+  return aller({t:"issue",titre:"Qui connaît mes départs ?",por:["orsan",trAdj?"mefiance":"neutre"],cls:"mid",texte:"Orsan compte sur ses doigts. « "+Maj(liste)+". "+N+" les connaissait aussi : "+(elle?"elle":"il")+" est sous bonne garde, maintenant. »"+(adj.length?" Il ajoute : « "+(adj.length>1?"Mes adjoints":"Mon adjoint"+(adj[0]==="maelys"?"e":""))+", j'en réponds toujours. »":""),appris:["Depuis l'arrestation de "+NOM_COURT[tr]+", plus rien ne filtre de ses départs."]}); }
 const autoriseCamp=()=>S.foret.adoube||S.foret.meute||S.betes.some(b=>b.type==="Ours");
 function dormirForet(){if(!autoriseCamp())return;const C=S.camp;C.nuits++;C.eloigne=true;C.absences++;
   if(S.post&&S.post.libere&&!S.post.vuForet&&!S.post.parti){ S.post.vuForet=true; S.pv=pvMax(); return aller({t:"varekForet"}); }
@@ -1514,7 +1514,7 @@ function rPiege(){ return `<div class="card bad"><div class="eyebrow">Fort de Va
   <p class="small muted">Varek savait. Quelqu'un lui a donné l'heure de l'assaut.</p>
   <div class="acts">${actBtn("piege-laisser","Redescendre au Gué","Vous courez, et vous le savez déjà : vous arriverez trop tard.","")}</div></div>`; }
 function rRole(){ const ttl=acad()?"Lieutenant d'Orsan":"Éclaireur attitré de la Guilde";
-  return `<div class="card gold"><div class="eyebrow">Guilde · conseil fermé</div><h2>Orsan vous fait une proposition</h2>
+  return `<div class="card gold"><div class="withp">${portrait("orsan","confiance")}<div><div class="eyebrow">Guilde · conseil fermé</div><h2>Orsan vous fait une proposition</h2></div></div>
   <p>« Tu as vu ce que je refusais de voir. ${acad()?"Je veux un lieutenant qui regarde les hommes, pas seulement les rangs.":"La Guilde n'a jamais compté d'aventurier dans ses rangs. Elle pourrait commencer par toi."} » Il vous propose le titre de <b>${ttl}</b>.</p>
   <p class="small muted">Accepter : vous siégerez au conseil de guerre, et les plans de la Guilde vous seront confiés en premier. ${acad()?"Les cellules de la Guilde vous seront ouvertes : vous pourrez écouter les prisonniers, et interroger ceux qu'on y garde.":"La Guilde vous ouvrira ses contrats de rang A et S, et Ivan acceptera ses bons de forge en plus de vos matériaux : il forgera pour vous un rang plus haut."} Refuser : vous restez maître de vos choix, et Orsan ne vous en voudra pas.</p>
   <div class="acts">${actBtn("role-oui","Accepter le titre","","")}${actBtn("role-non",acad()?"Décliner, pour l'instant":"Rester un aventurier libre","","")}</div></div>`; }
@@ -1605,18 +1605,18 @@ function verifMatin(){ const C=S.convoc; if(!C||!C.verif||C.verif.fait) return; 
   if(V.k==="herbes"&&hildaCouvre()&&S.jour===V.jour-1&&!V.prevenu){ V.prevenu=true; dire("Hilda vous retient par la manche : « Les adjoints d'Orsan posent des questions sur toi. Je leur dirai ce qu'il faut. »","good"); }
   if(S.jour<V.jour||orsanAbsent()) return; V.fait=true; S.evt.push({t:"verif"}); }
 function rVerif(){ const V=S.convoc.verif, couvre=V.k==="herbes"&&hildaCouvre();
-  return `<div class="card bad"><div class="eyebrow">Guilde · ${adjPref("darian","Le sergent")} vous attend</div><h2>« Ta version ne tient pas »</h2>
-  <p>${V.k==="herbes"?(couvre?adjPref("darian","Le sergent")+" est allé voir Hilda. Elle a juré que vous lui apportiez des plantes toutes les semaines, et l'a renvoyé avec un pot de baume.":adjPref("darian","Le sergent")+" est allé voir Hilda. Elle n'a jamais reçu la moindre plante de vous."):"Le sergent jure ne vous avoir jamais vu à la cour d'armes la nuit."} ${couvre?"":"« Tu as menti devant Orsan. Pourquoi ? »"}</p>
+  return `<div class="card bad"><div class="withp">${portrait(V.k==="herbes"?verificateur():"sergent","mefiance")}<div><div class="eyebrow">Guilde · ${adjPref("darian","Hadric")} vous attend</div><h2>« Ta version ne tient pas »</h2></div></div>
+  <p>${V.k==="herbes"?(couvre?adjPref("darian","Hadric")+" est allé voir Hilda. Elle a juré que vous lui apportiez des plantes toutes les semaines, et l'a renvoyé avec un pot de baume.":adjPref("darian","Hadric")+" est allé voir Hilda. Elle n'a jamais reçu la moindre plante de vous."):"Hadric jure ne vous avoir jamais vu à la cour d'armes la nuit."} ${couvre?"":"« Tu as menti devant Orsan. Pourquoi ? »"}</p>
   <div class="acts">${couvre?actBtn("vf-ok","Hocher la tête","Hilda vous a couvert.",""):actBtn("vf-montrer","Montrer ce que vous portez",materiel(V.k)?"Vous avez de quoi prouver vos dires.":"Vous n'avez rien sur vous.","",materiel(V.k)?false:"Rien à montrer.")+actBtn("vf-avouer","Reconnaître le mensonge","Orsan l'apprendra.","")}</div></div>`; }
 function verifChoix(a){ const G=S.garnison, C=S.convoc;
-  if(a==="ok"){ S.hildaDette=true; return aller({t:"issue",titre:"Hilda vous couvre",cls:"gold",xp:null,texte:adjPref("darian","Le sergent")+" repart bredouille. Hilda n'a rien oublié de la nuit où vous l'avez sortie de là.",appris:["Hilda a menti pour vous. Le soupçon est levé."]}); }
-  if(a==="montrer"){ S.nuit.soupcon=0; C.mensonges=0; G.relation++; return aller({t:"issue",titre:"Soupçons levés",cls:"ok",xp:null,texte:"Vous videz votre besace sur la table. "+adjPref("darian","Le sergent")+" reste muet, puis s'excuse du bout des lèvres. Orsan, informé, classe l'affaire.",appris:["Tout soupçon vous concernant est levé. Confiance d'Orsan +1."]}); }
-  G.relation=Math.max(0,G.relation-2); return aller({t:"issue",titre:"Mensonge reconnu",cls:"bad",xp:null,texte:"Vous ne niez pas. "+adjPref("darian","Le sergent")+" hoche la tête, sans triomphe. Le soir même, Orsan le sait.",appris:["Confiance d'Orsan −2. On vérifiera désormais ce que vous dites."]}); }
+  if(a==="ok"){ S.hildaDette=true; return aller({t:"issue",titre:"Hilda vous couvre",por:["hilda","confiance"],cls:"gold",xp:null,texte:adjPref("darian","Hadric")+" repart bredouille. Hilda n'a rien oublié de la nuit où vous l'avez sortie de là.",appris:["Hilda a menti pour vous. Le soupçon est levé."]}); }
+  if(a==="montrer"){ S.nuit.soupcon=0; C.mensonges=0; G.relation++; return aller({t:"issue",titre:"Soupçons levés",por:[verificateur(),"confiance"],cls:"ok",xp:null,texte:"Vous videz votre besace sur la table. "+adjPref("darian","Hadric")+" reste muet, puis s'excuse du bout des lèvres. Orsan, informé, classe l'affaire.",appris:["Tout soupçon vous concernant est levé. Confiance d'Orsan +1."]}); }
+  G.relation=Math.max(0,G.relation-2); return aller({t:"issue",titre:"Mensonge reconnu",por:[verificateur(),"mefiance"],cls:"bad",xp:null,texte:"Vous ne niez pas. "+adjPref("darian","Hadric")+" hoche la tête, sans triomphe. Le soir même, Orsan le sait.",appris:["Confiance d'Orsan −2. On vérifiera désormais ce que vous dites."]}); }
 function rConvoc(){ const C=S.convoc;
-  if(C.etape===1) return `<div class="card"><div class="eyebrow">Guilde · bureau d'Orsan · convocation</div><h2>« Où vas-tu, la nuit ? »</h2>
+  if(C.etape===1) return `<div class="card"><div class="withp">${portrait("orsan","autorite")}<div><div class="eyebrow">Guilde · bureau d'Orsan · convocation</div><h2>« Où vas-tu, la nuit ? »</h2></div></div>
   <p>Orsan est assis. ${adjEnPoste().length>=2?"Maëlys et Darian se tiennent de part et d'autre.":adjEnPoste().length?adjPref("darian")+" se tient à côté de lui.":"Il est seul."} « On parle de tes sorties. Je préfère l'entendre de toi. »</p>
   <div class="acts">${Object.keys(CV_REP).map(k=>actBtn("cv-"+k,CV_REP[k].l,CV_REP[k].d,"")).join("")}</div></div>`;
-  return `<div class="card"><div class="eyebrow">Guilde · bureau d'Orsan · deuxième temps</div><h2>Les adjoints insistent</h2>
+  return `<div class="card"><div class="withp">${portrait(verificateur(),"mefiance")}<div><div class="eyebrow">Guilde · bureau d'Orsan · deuxième temps</div><h2>Les adjoints insistent</h2></div></div>
   <p>${esc(C.t1)}</p><p>${adjEnPoste().length>=2?"Darian croise les bras : « Il y a autre chose. » Maëlys attend votre réponse.":adjPref("darian")+" croise les bras : « Il y a autre chose. »"}</p>
   <p class="small muted">Vous pouvez dire la vérité, bluffer, ou tenir votre position. Observez leurs réactions : elles pourraient vous en apprendre plus que vos mots.</p>
   <div class="acts">${actBtn("cv-enquete","Dire que vous enquêtez sur l'informateur de Varek","Orsan aimera l'entendre. Quelqu'un dans la pièce, peut-être moins.","")}${actBtn("cv-bluff","Bluffer : « J'ai presque trouvé le coupable »","Vrai ou faux, observez qui réagit. Sans élément, l'informateur sera sur ses gardes.","risqué")}${actBtn("cv-maintenir","Maintenir votre version","","")}${actBtn("cv-nier","Ne rien ajouter, rester sur la défensive","","")}</div></div>`; }
@@ -1643,7 +1643,7 @@ function ecouter(k){ const E=S.ecoute=S.ecoute||{}; if(E[k]===S.jour) return; E[
   const x=pick(L), qui=pick(L2.qui);
   addInfo({id:"ec-"+k+"-"+x.t,sujet:x.sujet,texte:x.txt,source:qui+", à "+L2.lieu+" (conversation surprise)",vrai:x.vrai,village:true,piste:x.piste||null});
   aller({t:"issue",titre:"Une conversation surprise",cls:"mid",xp:null,texte:qui+" parle sans savoir que vous écoutez. "+x.txt,appris:["Ajouté à vos archives. Une seule conversation ne prouve rien : comparez avec ce qu'on dit ailleurs."]}); }
-function btnEcouter(k){ const E=S.ecoute||{}; return actBtn("ecouter-"+k,"Tendre l'oreille","Ce qui se dit à "+ECOUTE[k].lieu+" aujourd'hui.","sans temps",ferme(k)?"Fermé.":k==="aubergiste"&&statut("aubergiste")?"On se tait quand vous entrez, depuis l'arrestation de l'aubergiste.":E[k]===S.jour?"Déjà fait aujourd'hui : revenez demain.":false); }
+function btnEcouter(k){ const E=S.ecoute||{}; return actBtn("ecouter-"+k,"Tendre l'oreille","Ce qui se dit à "+ECOUTE[k].lieu+" aujourd'hui.","sans temps",ferme(k)?"Fermé.":k==="aubergiste"&&statut("aubergiste")?"On se tait quand vous entrez, depuis l'arrestation de Mathurin.":E[k]===S.jour?"Déjà fait aujourd'hui : revenez demain.":false); }
 
 // ===== v0.8.9 · Or, boutique d'Odile, armes et coups désespérés =====
 const affinite2=w=>Math.min(.15,.01*((S.affin||{})[w]||0));
@@ -1742,7 +1742,7 @@ function fouillerSecret(){ if(!entrerFort()) return; const f=F(); f.secretFouill
 function parlerVarekCellule(){ const V=S.varek, f=F(); V.parle=(V.parle||0)+1; avancer(1);
   if(V.respect>=1||V.parle>=2){ f.secret=true; perso("Varek m'a parlé d'une pièce secrète dans son fort, derrière le râtelier d'armes.");
     return aller({t:"issue",titre:"« Derrière le râtelier »",cls:"night",xp:null,texte:"Il vous regarde longuement. « Vous revenez. Les autres ne reviennent jamais. » Puis, à voix basse : « Dans mon fort, derrière le râtelier d'armes. Ce que l'Académie n'aura jamais. Prenez-le avant eux. »",appris:["La pièce secrète du fort vous est ouverte."]}); }
-  return aller({t:"issue",titre:"Varek se tait",cls:"night",xp:null,texte:"« Pourquoi vous dirais-je quoi que ce soit ? » Il se tourne vers le mur. Mais il ne vous a pas demandé de partir.",appris:["Il faudra peut-être revenir."]}); }
+  return aller({t:"issue",titre:"Varek se tait",por:["varek","mefiance"],cls:"night",xp:null,texte:"« Pourquoi vous dirais-je quoi que ce soit ? » Il se tourne vers le mur. Mais il ne vous a pas demandé de partir.",appris:["Il faudra peut-être revenir."]}); }
 // ===== v0.8.7 · le sort de Varek et les jours d'après =====
 function conseilsVarek(){ const L=[], R=S.rival, n=rivalNom(), D=S.dragon;
   if(R.allie||R.op>=1) L.push(n+" : "+(doctrinal()?"« Hilda dit qu'il a puni un de ses hommes pour elle. Ce n'est pas un boucher. »":"« Il a laissé mourir un prisonnier sans soins. Ne le laisse pas repartir. »"));
@@ -1751,7 +1751,7 @@ function conseilsVarek(){ const L=[], R=S.rival, n=rivalNom(), D=S.dragon;
   if(S.betes.some(b=>b.type==="Ours")) L.push("L'ours se place entre vous et Varek, sans un grognement.");
   if(D.parole&&D.pacte) L.push("Azharel, dans vos pensées : "+(doctrinal()?"« Celui-là a été trahi par les siens. »":"« Celui-là a faim de règne. Il reviendra. »"));
   const l=L.filter(x=>!/: $/.test(x)); return l.length?`<div class="small" style="border-left:3px solid var(--line);padding-left:8px;margin:6px 0">${l.map(x=>`<p>${esc(x)}</p>`).join("")}<p class="muted">Ils disent ce qu'ils savent. Vous en savez peut-être davantage.</p></div>`:""; }
-function rGrace(){ return `<div class="card bad"><div class="withp">${portrait("varek",humeurVarek())}<div><div class="eyebrow">Le Gué · devant témoins</div><h2>Varek demande la vie sauve</h2></div></div>
+function rGrace(){ return `<div class="card bad"><div class="withp">${portrait("varek",doctrinal()?"trahison":"mefiance")}<div><div class="eyebrow">Le Gué · devant témoins</div><h2>Varek demande la vie sauve</h2></div></div>
   <p>${doctrinal()?"« Tuez-moi, et personne ne saura jamais ce qu'Orsan a tu. Laissez-moi vivre, et un jour vous comprendrez. »":"« Je connais chaque brigand de la vallée, chaque passage, chaque prix. Vivant, je vous suis utile. Mort, je ne suis qu'un cadavre de plus. »"}</p>
   <div class="acts">${actBtn("grace-oui","L'épargner","Vous choisirez autrement son sort.","")}${actBtn("grace-non","L'achever","","définitif")}</div></div>`; }
 function commencerEpilogue(type){ const V=S.varek; V.vaincu=true; S.charge=false; S.bataille=null; V.captifs.forEach(libJ); V.captifs=[];
@@ -1821,14 +1821,14 @@ function connaitreStyleVarek(){ const ap=[]; if(!S.varek.styleConnu){ S.varek.st
   addInfo({id:"darian-varek",sujet:"varek",texte:doctrinal()?"Darian : sous ses ordres, Varek partageait sa ration avec les recrues et ne frappait jamais le premier.":"Darian : Varek a continué de frapper un prisonnier même quand on le tirait en arrière.",sk:"darian",source:"Darian, ancien subordonné de Varek",vrai:true}); return ap; }
 function interrogerDarian(){ const D=S.darianV=S.darianV||{}; D.libre=true; const inf=S.espion.qui==="darian"&&espionActif(), ap=connaitreStyleVarek();
   if(inf){ addInfo({id:"darian-glisse",sujet:"fuite",texte:"Darian sait que Varek garde ses captifs dans la tour basse. Il dit pourtant ne plus l'avoir vu depuis sa radiation.",sk:"darian",source:"Votre observation",vrai:true}); ap.push("Darian en sait plus qu'il ne devrait sur le fort d'aujourd'hui."); }
-  return aller({t:"issue",titre:"Darian se souvient",cls:"ok",xp:null,texte:souvenirDarian()+(inf?" Il ajoute, sans y penser : « Il doit garder ses prisonniers dans la tour basse. »":""),appris:ap}); }
+  return aller({t:"issue",titre:"Darian se souvient",por:["darian","fidelite"],cls:"ok",xp:null,texte:souvenirDarian()+(inf?" Il ajoute, sans y penser : « Il doit garder ses prisonniers dans la tour basse. »":""),appris:ap}); }
 const ysCellulePossible=()=>{ const P=S.post; return !!(P&&P.type==="prison"&&!P.libere&&!P.tueNuit&&!P.ysVu&&!statut("ysolde")&&!(S.espion.qui==="ysolde"&&S.espion.demasque)); };
 function rYsCellule(){ const om=orsanMent(), d=doctrinal();
   const ech=d?(om?["« Tu aurais pu venir me voir, au lieu de brûler des granges. »","« Et te dire quoi ? Que ton meilleur élève a signé ma radiation ? »","Ysolde se tait longtemps. « Je l'ai toujours su. Je n'ai jamais pu le prouver. »"]
       :["« Il était dans la salle, Ysolde. Il n'a rien dit. »","« Il n'a rien signé non plus. J'ai lu ces papiers avant de partir. Son silence, c'est sa faute. Pas sa main. »","Varek ne répond pas. Elle lui passe un morceau de pain entre les barreaux, comme autrefois."])
     :(om?["« Tu as battu cet homme à mort. Orsan a signé ta radiation, et il a eu raison. »","« Alors pourquoi l'a-t-il caché ? »","« Parce qu'il avait peur que tu viennes le chercher ici. Tu es venu. »"]
       :["« Orsan n'a rien signé. Il a laissé les autres le faire, et il s'est tu. C'est tout ce qu'il a fait. »","« C'est déjà trop. »","« Pour toi, tout est toujours trop. » Elle se lève. « Mange. Tu partiras dans quatre jours. »"]);
-  return `<div class="card night"><div class="eyebrow">Sous la Guilde · au plus noir de la nuit</div><h2>Quelqu'un est descendu avant vous</h2>
+  return `<div class="card night"><div class="withp">${portrait("varek","respect")}<div><div class="eyebrow">Sous la Guilde · au plus noir de la nuit</div><h2>Quelqu'un est descendu avant vous</h2></div></div>
   <p>Une lanterne brûle déjà devant la cellule de Varek. Ysolde est assise sur un tabouret, sa sacoche sur les genoux. Vous restez dans l'escalier. Ni l'un ni l'autre ne vous a entendu.</p>
   ${ech.map(x=>`<p style="border-left:3px solid var(--steel,#7aa2c8);padding-left:10px"><i>${esc(x)}</i></p>`).join("")}
   <p class="small muted">Ysolde a formé Orsan et Varek, ensemble. Varek l'écoute sans sommation.</p>
@@ -1836,12 +1836,12 @@ function rYsCellule(){ const om=orsanMent(), d=doctrinal();
 function ysCelluleVue(){ const P=S.post; P.ysVu=true; const om=orsanMent();
   addInfo({id:"ys-cellule",sujet:"varek",texte:om?"Ysolde, devant la cellule de Varek : Orsan a signé sa radiation. Elle dit l'avoir toujours su.":"Ysolde, devant la cellule de Varek : Orsan n'a rien signé ; il s'est tu.",sk:"ysolde",source:"Ysolde et Varek, entendus depuis l'escalier",vrai:true});
   aller({t:"cellules"}); }
-function rCellules(){ return `<div class="card night"><div class="withp">${portrait("varek",humeurVarek())}<div><div class="eyebrow">Sous la Guilde · au plus noir de la nuit</div><h2>Varek ne dort pas</h2></div></div>
+function rCellules(){ return `<div class="card night"><div class="withp">${portrait("varek",S.infos.some(i=>i.id==="recitVarek"||i.id==="jv-orsan")?"trahison":"defi")}<div><div class="eyebrow">Sous la Guilde · au plus noir de la nuit</div><h2>Varek ne dort pas</h2></div></div>
   <p>${S.infos.some(i=>i.id==="recitVarek"||i.id==="jv-orsan")?"« Vous savez, maintenant. Ce qu'Orsan a fait, et ce que l'Académie fera de moi. »":"« Vous êtes venu voir la bête dans sa cage ? »"} Le geôlier ronfle au bout du couloir. La clé pend à sa ceinture.</p>
   <div class="acts">${actBtn("cell-liberer","Le libérer avant son transfert","Il disparaîtra cette nuit. Il vous devra la vie, quoi qu'il devienne.","")}${actBtn("cell-parler","Lui parler","Ce qu'il a laissé derrière lui, peut-être.","")}${actBtn("cell-tuer","Le tuer dans sa cellule","Personne ne vous a vu descendre.","définitif")}${actBtn("cell-partir","Remonter","","sans temps")}</div></div>`; }
-function libererVarek(){ const P=S.post; P.libere=true; avancer(1); aller({t:"issue",titre:"Une cellule ouverte",cls:"night",texte:"Vous décrochez la clé sans un bruit. Varek vous regarde longtemps avant de passer la porte. « Je n'oublie jamais une dette. »",appris:["Si vous dormez à la belle étoile avant son départ, vous le croiserez peut-être en forêt."]}); }
+function libererVarek(){ const P=S.post; P.libere=true; avancer(1); aller({t:"issue",titre:"Une cellule ouverte",por:["varek","respect"],cls:"night",texte:"Vous décrochez la clé sans un bruit. Varek vous regarde longtemps avant de passer la porte. « Je n'oublie jamais une dette. »",appris:["Si vous dormez à la belle étoile avant son départ, vous le croiserez peut-être en forêt."]}); }
 function tuerEnCellule(){ S.post.tueNuit=true; avancer(1); aller({t:"issue",titre:"Le silence sous la Guilde",cls:"bad",texte:"Varek ne crie pas. Au matin, on trouvera la cellule ensanglantée.",appris:["Personne ne vous a vu. Mais quelqu'un, à la Guilde, se demandera à qui sa mort profite."]}); }
-function rVarekForet(){ const om=orsanMent(); return `<div class="card night"><div class="withp">${portrait("varek",humeurVarek())}<div><div class="eyebrow">Bois profond · avant l'exil</div><h2>Varek, près du feu</h2></div></div>
+function rVarekForet(){ const om=orsanMent(); return `<div class="card night"><div class="withp">${portrait("varek","trahison")}<div><div class="eyebrow">Bois profond · avant l'exil</div><h2>Varek, près du feu</h2></div></div>
   <p>Il ne se lève pas quand vous approchez. Il vous tend une gourde, et parle jusqu'à l'aube.</p>
   <p><i>${doctrinal()?"« J'ai dénoncé un commandant qui revendait les rations des recrues. Le tribunal m'a radié. ":"« J'ai frappé ce prisonnier jusqu'à ce qu'il se taise. Je ne m'en cache pas. "}${om?"Orsan n'a pas seulement regardé : c'est lui qui a signé le rapport. Il a choisi l'uniforme, et il en a été payé.":"Orsan s'est tu, ce jour-là. Mais il n'a jamais menti sur ce qu'il a vu. Je ne peux pas lui en vouloir pour ça."} »</i></p>
   <div class="acts">${actBtn("foret-varek","Le laisser partir à l'aube","","")}</div></div>`; }
@@ -1902,20 +1902,20 @@ function confronterOrsan(id){ id=id||"jv-orsan"; const O=S.orsan2=S.orsan2||{}, 
   O.issue="achat"; return aller({t:"achat"}); }
 function rVerite(){ const O=S.orsan2||{}, e=O.etabli;
   const txt={silence:"Orsan s'est tu quand la commission a radié Varek. Il le reconnaît, et ne reconnaît rien de plus.","signature-injuste":"Orsan a signé la radiation de Varek, qui avait dénoncé un abus. Il le reconnaît.","signature-juste":"Orsan a signé une radiation méritée, puis l'a caché. Il le reconnaît."}[e];
-  return `<div class="card"><div class="eyebrow">Guilde · après la porte fermée</div><h2>Ce que vous faites de la vérité</h2><p>${txt}</p>
+  return `<div class="card"><div class="withp">${portrait("orsan","culpabilite")}<div><div class="eyebrow">Guilde · après la porte fermée</div><h2>Ce que vous faites de la vérité</h2></div></div><p>${txt}</p>
   <p class="small muted">Aucune voie n'est la bonne d'avance. Chacune a un prix, pour lui, pour vous, ou pour Valdren.</p>
   <div class="acts">${actBtn("vt-public","Le couvrir, s'il le dit devant la Guilde","Pas d'Académie. Mais un aveu, devant ses propres hommes.","")}${actBtn("vt-academie","Saisir l'Académie","Une enquête officielle de trois jours. Orsan sera suspendu, et la Guilde sans son commandant.","risqué",academieOff())}${actBtn("vt-garder","Garder cela pour vous","Vos archives s'en souviendront. Vous pourrez toujours écrire à l'Académie.","")}</div></div>`; }
 function veriteChoix(a){ const O=S.orsan2, G=S.garnison, V=S.varek, e=O.etabli;
   if(a==="academie") return saisirAcademie();
-  if(a==="garder"){ O.garde=true; return aller({t:"issue",titre:"Entre vous deux",cls:"mid",xp:null,texte:"Vous ne dites rien de plus. Orsan non plus. Vous savez tous les deux ce que l'autre sait.",appris:["L'Académie reste possible depuis vos archives."]}); }
-  if(e==="signature-injuste"&&G.relation<3){ O.public="refuse"; return aller({t:"issue",titre:"« Tu me demandes de me pendre »",cls:"bad",xp:null,texte:"« Devant mes hommes ? » Orsan secoue la tête. « Tu me demandes de me pendre moi-même. Écris à l'Académie si tu veux. Je ne t'en empêcherai pas. »",appris:["Il ne vous fait pas assez confiance pour ça (confiance "+G.relation+" / 3)."]}); }
+  if(a==="garder"){ O.garde=true; return aller({t:"issue",titre:"Entre vous deux",por:["orsan","culpabilite"],cls:"mid",xp:null,texte:"Vous ne dites rien de plus. Orsan non plus. Vous savez tous les deux ce que l'autre sait.",appris:["L'Académie reste possible depuis vos archives."]}); }
+  if(e==="signature-injuste"&&G.relation<3){ O.public="refuse"; return aller({t:"issue",titre:"« Tu me demandes de me pendre »",por:["orsan","colere"],cls:"bad",xp:null,texte:"« Devant mes hommes ? » Orsan secoue la tête. « Tu me demandes de me pendre moi-même. Écris à l'Académie si tu veux. Je ne t'en empêcherai pas. »",appris:["Il ne vous fait pas assez confiance pour ça (confiance "+G.relation+" / 3)."]}); }
   O.public=true; avancer(1); const ap=[];
   if(e==="silence"){ G.relation++; S.renom=clamp(S.renom+3,0,100); ap.push("Confiance d'Orsan +1. Renom +3."); }
   else if(e==="signature-injuste"){ S.renom=clamp(S.renom+3,0,100); xpGarnison(-1,"le doute s'installe dans la Guilde"); V.respect=(V.respect||0)+1; ap.push("Renom +3. Certains académiciens doutent de leur chef.","Varek l'apprendra. Un aveu ne lui rend pas dix ans, ni ne lave ce qu'il a fait depuis."); }
   else { G.relation++; S.renom=clamp(S.renom+2,0,100); ap.push("Confiance d'Orsan +1. Renom +2."); }
   addInfo({id:"orsan-public",sujet:"guilde",texte:"Orsan a reconnu devant la Guilde "+(e==="silence"?"s'être tu devant la commission qui a radié Varek.":e==="signature-injuste"?"avoir signé la radiation injuste de Varek.":"avoir caché sa signature au bas de la radiation de Varek."),source:"Toute la Guilde l'a entendu",vrai:true});
   perso("Orsan a parlé devant ses hommes. Je l'ai couvert, mais il a dû le dire.");
-  return aller({t:"issue",titre:"Devant la Guilde",cls:"gold",xp:null,texte:{silence:"Au rassemblement du matin, Orsan prend la parole. « J'étais là quand on a radié Varek. Je me suis tu. » Personne ne bouge. Puis le sergent hoche la tête, et les autres après lui.","signature-injuste":"Au rassemblement du matin, Orsan lit sa propre signature à voix haute. « J'ai choisi la Guilde contre un homme qui disait vrai. » Le silence dure. Certains ne le regardent plus de la même façon.","signature-juste":"Au rassemblement du matin, Orsan le dit sans détour : « J'ai signé la radiation de Varek. Je l'ai caché par peur pour vous. Je n'aurais pas dû. » On l'applaudit presque."}[e],appris:ap}); }
+  return aller({t:"issue",titre:"Devant la Guilde",por:["orsan","culpabilite"],cls:"gold",xp:null,texte:{silence:"Au rassemblement du matin, Orsan prend la parole. « J'étais là quand on a radié Varek. Je me suis tu. » Personne ne bouge. Puis Hadric hoche la tête, et les autres après lui.","signature-injuste":"Au rassemblement du matin, Orsan lit sa propre signature à voix haute. « J'ai choisi la Guilde contre un homme qui disait vrai. » Le silence dure. Certains ne le regardent plus de la même façon.","signature-juste":"Au rassemblement du matin, Orsan le dit sans détour : « J'ai signé la radiation de Varek. Je l'ai caché par peur pour vous. Je n'aurais pas dû. » On l'applaudit presque."}[e],appris:ap}); }
 // Saisir l'Académie : le héros joint au pli tout ce qu'il croit vrai sur Orsan. L'Académie, elle, consulte ses propres archives.
 function saisirAcademie(){ const D=dossierOrsan(); if(academieOff()) return;
   S.enquete={jour:S.jour,debut:S.jour+1,fin:S.jour+3,etat:"enquete",faux:D.faux}; S.dernConf=S.jour;
@@ -1946,7 +1946,7 @@ function verdictAcademie(){ const E=S.enquete, G=S.garnison, V=S.varek, om=orsan
 // Le faux du despote circule : on peut le démonter, si l'on sait que c'en est un.
 function fauxProuve(){ return S.infos.some(i=>i.id==="orsan-faux")?"orsan":S.infos.some(i=>i.id==="ys-rapport"&&/un faux/.test(i.texte))?"ysolde":null; }
 function rFauxCircule(){ const p=fauxProuve();
-  return `<div class="card bad"><div class="eyebrow">Guilde · bureau d'Orsan</div><h2>« Ces copies viennent de toi ? »</h2>
+  return `<div class="card bad"><div class="withp">${portrait("orsan","mefiance")}<div><div class="eyebrow">Guilde · bureau d'Orsan</div><h2>« Ces copies viennent de toi ? »</h2></div></div>
   <p>Orsan pose sur la table une copie arrachée à la porte du Gué. ${adjEnPoste().length>=2?"Maëlys et Darian se tiennent derrière lui.":adjEnPoste().length?adjPref("darian")+" se tient derrière lui.":""}</p>
   <div class="acts">${actBtn("fx-prouver","Montrer que c'est un faux",p==="orsan"?"Orsan l'a lui-même reconnu devant vous.":"Ysolde l'a examiné.","",p?false:"Rien ne vous permet de dire que c'est un faux.")}${actBtn("fx-avouer","Reconnaître que Varek vous l'a remis","Vous avez traité avec lui. Vous n'avez rien cloué.","")}${actBtn("fx-nier","Nier en bloc","","")}</div></div>`; }
 function fauxChoix(a){ const G=S.garnison, V=S.varek, ap=[]; let t, cls="mid";
@@ -1958,7 +1958,7 @@ function fauxChoix(a){ const G=S.garnison, V=S.varek, ap=[]; let t, cls="mid";
     else { G.relation=Math.max(0,G.relation-1); t="« Tu as traité avec lui. » Orsan ne dit rien de plus. "+adjPref("darian","Morvan")+", si."; ap.push("Confiance d'Orsan −1. La Guilde se divise : Varek pourrait en profiter."); } }
   else { t="« Je n'ai rien à voir avec ça. » Orsan vous regarde longtemps. Il ne vous croit qu'à moitié."; ap.push("La Guilde reste divisée : Varek pourrait en profiter."); }
   return aller({t:"issue",titre:"Le faux du Gué",cls,xp:null,texte:t,appris:ap}); }
-function rAchat(){ return `<div class="card bad"><div class="eyebrow">Guilde · porte fermée</div><h2>Orsan vous propose un marché</h2>
+function rAchat(){ return `<div class="card bad"><div class="withp">${portrait("orsan","menace")}<div><div class="eyebrow">Guilde · porte fermée</div><h2>Orsan vous propose un marché</h2></div></div>
   <p>Il ne nie pas. Il pose sur la table une lame de rang A et une lettre de recommandation. « ${acad()?"Une place au conseil, et le rang qui va avec.":"Une place dans la Guilde, sans garant."} ${S.orsan2&&S.orsan2.piece==="vk-rapport"?"Ce papier":"Ce journal"} brûle ce soir. Tout le monde y gagne. »</p>
   <div class="acts">${actBtn("achat-oui","Accepter","Une lame (attaque +5), et le silence.","")}${actBtn("achat-non","Refuser","Vous gardez le journal. Orsan sait que vous savez.","")}</div></div>`; }
 function achatRepondre(oui){ const O=S.orsan2, G=S.garnison;
@@ -2008,7 +2008,7 @@ function confier(k){ const sc=S.scene,i=S.infos.find(x=>x.id===sc.info),citer=!!
   if(k==="academie"){ if(academieOff()||S.dernConf===S.jour) return; return saisirAcademie(); }
   if(k==="orsan"&&PIECES_ORSAN.includes(i.id)&&!(S.orsan2&&(S.orsan2.issue==="achete"||S.orsan2.etabli))&&niveauPiece(i.id)>((S.orsan2&&S.orsan2.niv)||0)){
     if(citer){ S.dernConf=S.jour; return confronterOrsan(i.id); }
-    S.dernConf=S.jour; return aller({t:"issue",titre:"« Qui t'a dit ça ? »",cls:"mid",xp:null,texte:"Orsan vous écoute sans ciller. « Des mots sans source ne valent rien. Dis-moi d'où tu tiens ça, ou laisse-moi travailler. »",appris:["Orsan ne réagit qu'aux sources nommées. Cochez « Nommer ma source » : "+NOMS_P[i.sk]+"."]}); }
+    S.dernConf=S.jour; return aller({t:"issue",titre:"« Qui t'a dit ça ? »",por:["orsan","mefiance"],cls:"mid",xp:null,texte:"Orsan vous écoute sans ciller. « Des mots sans source ne valent rien. Dis-moi d'où tu tiens ça, ou laisse-moi travailler. »",appris:["Orsan ne réagit qu'aux sources nommées. Cochez « Nommer ma source » : "+NOMS_P[i.sk]+"."]}); }
   S.dernConf=S.jour; S.confidences.push({j:S.jour,a:k,info:i.id,citer,rj:S.jour+(Math.random()<.5?1:2),fait:false});
   const nm=NOMS_P[k],Nm=Maj(nm),ap=[]; let texte;
   if(citer){
@@ -2022,7 +2022,7 @@ function confier(k){ const sc=S.scene,i=S.infos.find(x=>x.id===sc.info),citer=!!
   } else texte=Nm+" vous écoute sans s'engager. Sans savoir d'où vous tenez cela, "+(k==="orsan"?"il":"on")+" garde pour soi ce qu'on sait.";
   lectures(k,traitre,ap);
   ap.push("Observez les deux prochains jours : si quelque chose arrive, l'information a circulé. Si rien n'arrive, c'est aussi une réponse.");
-  aller({t:"issue",titre:"Confidence "+aNom(k),cls:"night",texte,appris:ap}); }
+  aller({t:"issue",titre:"Confidence "+aNom(k),por:[k,"neutre"],cls:"night",texte,appris:ap}); }
 // Lire les gens : le flair du héros, et l'intelligence de Séléna (ou l'instinct de Kael). Aucune lecture n'est infaillible.
 function lectures(k,traitre,ap){ const Nm=Maj(NOMS_P[k]);
   const lire=(acc,src,coupable,sincere)=>{ const juste=Math.random()<acc, louche=juste?traitre:!traitre, t=louche?coupable:sincere;
@@ -2038,7 +2038,7 @@ function reactionFuite(c){ const i=S.infos.find(x=>x.id===c.info)||{},nm=NOMS_P[
   if(!S.preuves.includes(c.a)) S.preuves.push(c.a);
   if(c.citer&&i.sk){ const s=i.sk,vk=VILLAGE_K[s];
     if(vk&&!pris(vk)){ S.village[vk]=S.jour+2; S.menace[vk]=true;
-      t=s==="ivan"?"Ivan a trouvé un poignard planté dans son établi. Il ferme la forge deux jours.":s==="hilda"?"Quelqu'un a saccagé le jardin de simples d'Hilda. Un mot : « Les guérisseuses qui parlent ne guérissent plus. » Elle se terre deux jours.":"L'auberge du Gué a été visitée cette nuit. L'aubergiste garde ses volets clos deux jours."; }
+      t=s==="ivan"?"Ivan a trouvé un poignard planté dans son établi. Il ferme la forge deux jours.":s==="hilda"?"Quelqu'un a saccagé le jardin de simples d'Hilda. Un mot : « Les guérisseuses qui parlent ne guérissent plus. » Elle se terre deux jours.":"L'auberge du Gué a été visitée cette nuit. Mathurin garde ses volets clos deux jours."; }
     else if(s==="orsan"){ S.garnison.relation=Math.max(0,S.garnison.relation-2); t="Une lettre de Varek est arrivée à la Guilde. Elle cite mot pour mot les confidences d'Orsan. Orsan sait de qui vous les teniez : il vous parle désormais du bout des lèvres."; }
     else if(s==="azharel") t="Varek fait savoir au village qu'il ne craint pas les dragons, ni ceux qui leur parlent.";
     else { S.muets[s]=true; t=Maj(NOMS_P[s])+" a été pris à partie par des inconnus : quelqu'un sait qu'on vous a parlé. Plus un mot ne sortira de là."; } }
@@ -2209,7 +2209,7 @@ function rMonde(){ const D=S.dragon,V=S.varek,R=S.rival,F=S.foret; let prev="";
       <dt>Dragon</dt><dd>${D.mort?"Mort.":D.pacte?(D.partenaire?"Votre partenaire.":"Lié à vous par un pacte."+(acad()?" Non-agression seulement.":" Lien : "+D.lien+".")):`Niveau 150 · ${pc(D.pv,DRAGON.pvMax)} % de ses forces<br><span class="pill wrap ${D.mefiance>=3?"bad":D.mefiance?"mid":"ok"}">${mefNom[D.mefiance]}</span>${D.agressions?`<br><span class="small" style="color:var(--bad)">Blessé ${D.agressions} fois sans pacte. À 3, il descend sur Valdren.</span>`:""}${D.soins?`<br><span class="small">Soigné ${D.soins} fois.${D.confiance?" Il vous attend.":""}</span>`:""}`}</dd>
       <dt>Rythme</dt><dd class="small">${prev}</dd>${fo}${rv}
       ${V.captifs.length?`<dt>Otages</dt><dd class="small" style="color:var(--bad)">Au fort : ${V.captifs.map(k=>OTAGES[k]).join(", ")}.</dd>`:V.repris?`<dt>Otages</dt><dd class="small">${V.repris} repris à Varek.</dd>`:""}
-      ${reco.length?`<dt>Ont vu vos efforts</dt><dd class="small">${reco.map(k=>({forgeron:"le forgeron",guerisseuse:"Hilda",aubergiste:"l'aubergiste"}[k])).join(", ")}</dd>`:""}</dl>
+      ${reco.length?`<dt>Ont vu vos efforts</dt><dd class="small">${reco.map(k=>({forgeron:"le forgeron",guerisseuse:"Hilda",aubergiste:"Mathurin"}[k])).join(", ")}</dd>`:""}</dl>
     <div class="journal"><div class="row" style="justify-content:space-between;margin-bottom:6px"><span class="eyebrow">Rumeurs et journal</span>${S.origine&&!S.fin?`<button class="lnk" data-a="archives">Archives · ${S.infos.length}</button>`:""}</div>
       <ul class="plain scroll">${S.log.map(l=>`<li class="${l.c}"><small>J${l.j}</small>${esc(l.t)}</li>`).join("")}</ul></div>`; }
 
@@ -2229,7 +2229,7 @@ function rBanc(){ if(!BANC.ouvert) return `<button class="lnk" data-a="banc">Mod
   const opt=(k,v,l)=>`<button class="pill ${BANC[k]===v?"ok":""}" data-a="banc-${k}-${v}">${l}</button>`;
   return `<div class="card"><div class="eyebrow">Mode banc d'essai</div>
   <p class="small muted">Pour vérifier chaque scénario. En partie normale, laissez tout « au hasard » : le joueur ne connaît ni le profil de Varek ni l'informateur.</p>
-  <div class="row small"><b>Profil de Varek</b>${opt("doctrine","aleatoire","au hasard")}${opt("doctrine","injustice","l'ancien révolté")}${opt("doctrine","domination","le despote")}</div>
+  <div class="row small"><b>Profil de Varek</b>${opt("doctrine","aleatoire","au hasard")}${opt("doctrine","injustice","Varek le vengeur")}${opt("doctrine","domination","Varek le sanguinaire")}</div>
   <div class="row small"><b>Informateur</b>${opt("espion","aleatoire","au hasard")}${Object.keys(SUSPECTS).map(k=>opt("espion",k,SUSPECTS[k].nom)).join("")}</div>
   <div class="row small"><b>Profil pur (test)</b>${opt("profil","aucun","aucun")}${opt("profil","force","Force")}${opt("profil","ruse","Ruse")}${opt("profil","alliance","Alliance")}<span class="muted">Réservé au banc : limite les méthodes à celles du profil, sans figer de classe.</span></div>
   <div class="row small"><b>Graine</b><input class="champ" style="max-width:150px" data-banc="graine" value="${escA(BANC.graine)}" placeholder="vide = nouvelle" maxlength="12"><span class="muted">Même graine, même configuration : profil, informateur, missions d'Orsan.</span></div>
@@ -2256,7 +2256,7 @@ function rCarte(){ if(!S.origine) return rOrigine();
     ${actBtn("archives","Consulter vos archives",S.infos.length+" information"+(S.infos.length>1?"s":"")+" recueillie"+(S.infos.length>1?"s":"")+". Retenir, annoter, confier à quelqu'un.","sans temps")}
     ${nuit?"":contrats||""}
     ${destitue()?actBtn("orsan-visite","Passer à la Guilde","Le commandant Morvan y commande désormais. Orsan, démis, s'y montre encore.",""):actBtn("orsan-visite","Rencontrer Orsan et ses adjoints","Le chef de Guilde est un rang S, mais il n’est pas le plus haut gradé de l’Académie. Comprendre les défenses et l’histoire de Varek.","",orsanAbsent()?(suspendu()?"Orsan est suspendu le temps de l'enquête. Un inspecteur tient la Guilde.":"Orsan est en mission. Ses adjoints assurent la garde."):false)}
-     ${actBtn("boutique","Entrer chez Odile","La boutique : armes, flèches, et ce qu'on y raconte. Vous avez "+(S.or||0)+" or.","sans temps")}${btnEcouter("aubergiste")}${actBtn("repos","Dormir à l'auberge du Gué",ferme("aubergiste")?"Sans l'aubergiste, vous ne remontez qu'à 60 % de vos points de vie.":"Tous vos points de vie reviennent.","sans témoin")}
+     ${actBtn("boutique","Entrer chez Odile","La boutique : armes, flèches, et ce qu'on y raconte. Vous avez "+(S.or||0)+" or.","sans temps")}${btnEcouter("aubergiste")}${actBtn("repos","Dormir à l'auberge du Gué",ferme("aubergiste")?"Sans Mathurin, vous ne remontez qu'à 60 % de vos points de vie.":"Tous vos points de vie reviennent.","sans témoin")}
     ${nuit?actBtn("entrainer","S'entraîner en cachette",acad()?"Seul, sans dormir : volonté et ténacité grandissent, un peu d'expérience. Les artisans de l'aube voient parfois vos efforts.":"Dans la cour d'armes réservée aux diplômés. Volonté, et la Garde apprise à la 2ᵉ nuit. Un haut gradé peut vous surprendre : cellule, ou mentor.","fatigue −10 % PV",entrOff):""}
     ${nuit?"":actBtn("ilva","Voir Hilda la guérisseuse","Soigne la blessure, rend la moitié des PV, et deux herbes contre l'eau du marais.","sans témoin",ferme("guerisseuse")?"Hilda est "+(pris("guerisseuse")?"prisonnière au fort":"blessée par le dragon, alitée jusqu'au jour "+S.village.guerisseuse)+".":false)}
     ${!nuit&&S.mentor&&S.orsan<2?actBtn("lecon","Leçon du capitaine Orsan",S.orsan===0?"Lecture d'école : lire d'emblée la garde de tout combattant formé, Varek compris.":"Contre-feinte : votre couverture ne sera plus trompée par les feintes.","une matinée",orsanAbsent()?"Orsan est absent, en mission de l’Académie.":S.leconJour===S.jour?"Une leçon par jour.":false):""}
@@ -2349,21 +2349,47 @@ function rAntre(){ const e=S.scene.e,D=S.dragon; let b="";
     <p class="small muted">Dragon : niveau 150, ${pc(D.pv,DRAGON.pvMax)} % de ses forces. Vous : niveau ${S.niv}. ${D.faible?"Vous connaissez son point faible.":"Sans connaître son point faible, vos coups ne feront presque rien."} Entamé de ${Math.round(DRAGON.recule*100)} % dans un combat, il cherchera à fuir : vous pourrez le laisser partir ou lui barrer la route.</p>
     <div class="acts">${b}</div></div>`; }
 
-const PORTRAITS={varek:{neutre:"@asset:assets/portraits/varek/neutre.webp",mefiance:"@asset:assets/portraits/varek/mefiance.webp",colere:"@asset:assets/portraits/varek/colere.webp"},
- ilva:{neutre:"@asset:assets/portraits/ilva/neutre.webp",mefiance:"@asset:assets/portraits/ilva/mefiance.webp",confiance:"@asset:assets/portraits/ilva/confiance.webp"},
+// v0.9.6.4 · Portraits validés (nov. 2026) : fichiers assets/portraits/<id>/<expression>.webp, encodés au build.
+// Les portraits des héros sont prêts mais pas encore affichés : leurs règles d'affichage restent à valider.
+const PORTRAITS={varek:{neutre:"@asset:assets/portraits/varek/neutre.webp",mefiance:"@asset:assets/portraits/varek/mefiance.webp",colere:"@asset:assets/portraits/varek/colere.webp",defi:"@asset:assets/portraits/varek/defi.webp",trahison:"@asset:assets/portraits/varek/trahison.webp",respect:"@asset:assets/portraits/varek/respect.webp"},
+ orsan:{neutre:"@asset:assets/portraits/orsan/neutre.webp",mefiance:"@asset:assets/portraits/orsan/mefiance.webp",confiance:"@asset:assets/portraits/orsan/confiance.webp",autorite:"@asset:assets/portraits/orsan/autorite.webp",culpabilite:"@asset:assets/portraits/orsan/culpabilite.webp",menace:"@asset:assets/portraits/orsan/menace.webp",colere:"@asset:assets/portraits/orsan/colere.webp"},
+ ysolde:{neutre:"@asset:assets/portraits/ysolde/neutre.webp",mefiance:"@asset:assets/portraits/ysolde/mefiance.webp",bienveillance:"@asset:assets/portraits/ysolde/bienveillance.webp",froideur:"@asset:assets/portraits/ysolde/froideur.webp",amusement:"@asset:assets/portraits/ysolde/amusement.webp",faille:"@asset:assets/portraits/ysolde/faille.webp"},
+ selena:{neutre:"@asset:assets/portraits/selena/neutre.webp",mefiance:"@asset:assets/portraits/selena/mefiance.webp",respect:"@asset:assets/portraits/selena/respect.webp",dedain:"@asset:assets/portraits/selena/dedain.webp",analyse:"@asset:assets/portraits/selena/analyse.webp",amertume:"@asset:assets/portraits/selena/amertume.webp"},
+ kael:{neutre:"@asset:assets/portraits/kael/neutre.webp",mefiance:"@asset:assets/portraits/kael/mefiance.webp",confiance:"@asset:assets/portraits/kael/confiance.webp",ruse:"@asset:assets/portraits/kael/ruse.webp",colere:"@asset:assets/portraits/kael/colere.webp",faille:"@asset:assets/portraits/kael/faille.webp"},
+ hilda:{neutre:"@asset:assets/portraits/hilda/neutre.webp",mefiance:"@asset:assets/portraits/hilda/mefiance.webp",confiance:"@asset:assets/portraits/hilda/confiance.webp",sollicitude:"@asset:assets/portraits/hilda/sollicitude.webp",reproche:"@asset:assets/portraits/hilda/reproche.webp"},
+ mathurin:{neutre:"@asset:assets/portraits/mathurin/neutre.webp",mefiance:"@asset:assets/portraits/mathurin/mefiance.webp",confiance:"@asset:assets/portraits/mathurin/confiance.webp",demasque:"@asset:assets/portraits/mathurin/demasque.webp",indignation:"@asset:assets/portraits/mathurin/indignation.webp"},
+ hadric:{neutre:"@asset:assets/portraits/hadric/neutre.webp",mefiance:"@asset:assets/portraits/hadric/mefiance.webp",confiance:"@asset:assets/portraits/hadric/confiance.webp",demasque:"@asset:assets/portraits/hadric/demasque.webp",indignation:"@asset:assets/portraits/hadric/indignation.webp"},
+ darian:{neutre:"@asset:assets/portraits/darian/neutre.webp",mefiance:"@asset:assets/portraits/darian/mefiance.webp",confiance:"@asset:assets/portraits/darian/confiance.webp",fidelite:"@asset:assets/portraits/darian/fidelite.webp",demasque:"@asset:assets/portraits/darian/demasque.webp",indignation:"@asset:assets/portraits/darian/indignation.webp"},
  dragon:{indifference:"@asset:assets/portraits/dragon/indifference.webp",agacement:"@asset:assets/portraits/dragon/agacement.webp",agressivite:"@asset:assets/portraits/dragon/agressivite.webp"},
- selena:{neutre:"@asset:assets/portraits/selena/neutre.webp",mefiance:"@asset:assets/portraits/selena/mefiance.webp",respect:"@asset:assets/portraits/selena/respect.webp"},
- kael:{neutre:"@asset:assets/portraits/kael/neutre.webp",mefiance:"@asset:assets/portraits/kael/mefiance.webp",confiance:"@asset:assets/portraits/kael/confiance.webp"}
+ "heros-academicien":{neutre:"@asset:assets/portraits/heros-academicien/neutre.webp",determine:"@asset:assets/portraits/heros-academicien/determine.webp",mefiant:"@asset:assets/portraits/heros-academicien/mefiant.webp",bienveillant:"@asset:assets/portraits/heros-academicien/bienveillant.webp",dur:"@asset:assets/portraits/heros-academicien/dur.webp",calcul:"@asset:assets/portraits/heros-academicien/calcul.webp"},
+ "heros-aventurier":{neutre:"@asset:assets/portraits/heros-aventurier/neutre.webp",determine:"@asset:assets/portraits/heros-aventurier/determine.webp",mefiant:"@asset:assets/portraits/heros-aventurier/mefiant.webp",bienveillant:"@asset:assets/portraits/heros-aventurier/bienveillant.webp",dur:"@asset:assets/portraits/heros-aventurier/dur.webp",calcul:"@asset:assets/portraits/heros-aventurier/calcul.webp"}
 };
-const HUMEURS={neutre:"Froid",mefiance:"Méfiant",colere:"Colère contenue",indifference:"Indifférent",agacement:"Agacé",agressivite:"Agressif"};
-const HUM_SEL={neutre:"Réservée",mefiance:"Méfiante",respect:"Respect"};
-const HUM_KAEL={neutre:"Narquois",mefiance:"Méfiant",confiance:"Confiant"};
-function humeurRival(c){ const op=S.rival.op; return op>=2?(acad()?"confiance":"respect"):(op<=-1||c)?"mefiance":"neutre"; }
+const HUMEURS={varek:{neutre:"Froid",mefiance:"Méfiant",colere:"Colère contenue",defi:"Provocant",trahison:"Amer",respect:"Respectueux"},
+ orsan:{neutre:"Posé",mefiance:"Méfiant",confiance:"Confiant",autorite:"Autoritaire",culpabilite:"Sombre",menace:"Menaçant",colere:"En colère"},
+ ysolde:{neutre:"Observatrice",mefiance:"Méfiante",bienveillance:"Bienveillante",froideur:"Glaciale",amusement:"Amusée",faille:"Troublée"},
+ selena:{neutre:"Réservée",mefiance:"Méfiante",respect:"Respect",dedain:"Dédaigneuse",analyse:"Analyse",amertume:"Amère"},
+ kael:{neutre:"Narquois",mefiance:"Méfiant",confiance:"Confiant",ruse:"Rusé",colere:"En colère",faille:"Grave"},
+ hilda:{neutre:"Préoccupée",mefiance:"Sceptique",confiance:"Confiante",sollicitude:"Attentionnée",reproche:"Réprobatrice"},
+ mathurin:{neutre:"Jovial",mefiance:"Méfiant",confiance:"Chaleureux",demasque:"Démasqué",indignation:"Indigné"},
+ hadric:{neutre:"Impassible",mefiance:"Méfiant",confiance:"Confiant",demasque:"Démasqué",indignation:"Indigné"},
+ darian:{neutre:"Attentif",mefiance:"Méfiant",confiance:"Confiant",fidelite:"Fidèle",demasque:"Démasqué",indignation:"Indigné"},
+ dragon:{indifference:"Indifférent",agacement:"Agacé",agressivite:"Agressif"},
+ "heros-academicien":{neutre:"Neutre",determine:"Déterminé",mefiant:"Méfiant",bienveillant:"Bienveillant",dur:"Dur",calcul:"Calculateur"},
+ "heros-aventurier":{neutre:"Neutre",determine:"Déterminé",mefiant:"Méfiant",bienveillant:"Bienveillant",dur:"Dur",calcul:"Calculateur"}
+};
+const NOM_PORTRAIT={varek:"Varek",orsan:"Orsan",ysolde:"Ysolde",selena:"Séléna",kael:"Kael",hilda:"Hilda",mathurin:"Mathurin",hadric:"Hadric",darian:"Darian",maelys:"Maëlys",dragon:"Le dragon","heros-academicien":"Vous","heros-aventurier":"Vous"};
+// Clé interne d'un personnage (suspects, confidents) → identifiant de son portrait. Maëlys n'a pas encore de portrait : rien ne s'affiche.
+const PID={aubergiste:"mathurin",sergent:"hadric",ilva:"hilda",guerisseuse:"hilda"};
+// Séléna toise l'aventurier tant qu'il ne l'a pas gagnée ; Kael garde un coup d'avance en combat.
+function humeurRival(c){ const op=S.rival.op, sel=!acad(); if(op>=2) return sel?"respect":"confiance"; if(c) return sel?"mefiance":"ruse"; if(op<=-1) return "mefiance"; return sel&&op<=0?"dedain":"neutre"; }
 const rivalKey=()=>acad()?"kael":"selena";
-const HUM_ILVA={neutre:"Préoccupée",mefiance:"Méfiante",confiance:"Confiante"};
 function humeurDragon(c){ const D=S.dragon; if(c){ if(c.choix) return "agacement"; if(c.endormi) return "indifference"; return "agressivite"; } return D.mefiance>=2?"agacement":"indifference"; }
-function humeurVarek(c){ const st=S.varek.stage; if(S.varek.repris||st>=2) return "colere"; if(c&&c.pvMax&&c.pv/c.pvMax<.6) return "colere"; return st>=1?"mefiance":"neutre"; }
-function portrait(nom,h){ const p=PORTRAITS[nom]; if(!p) return ""; const src=p[h]||p.neutre||p.indifference; const lib=({ilva:HUM_ILVA,selena:HUM_SEL,kael:HUM_KAEL}[nom]||HUMEURS)[h]||""; return `<div class="portrait"><img src="${src}" alt="${nom==="ilva"?"Hilda":nom==="varek"?"Varek":nom} · ${lib}"><span>${lib}</span></div>`; }
+// En combat : le défi, puis la colère quand il est entamé. Hors combat : il se méfie, puis il vous attend.
+function humeurVarek(c){ const st=S.varek.stage; if(c&&c.pvMax) return c.pv/c.pvMax<VAREK_COLERE?"colere":"defi"; if(S.varek.repris) return "colere"; return st>=2?"defi":st>=1?"mefiance":"neutre"; }
+const VAREK_COLERE=.6; // part de ses PV sous laquelle Varek passe du défi à la colère (valeur réglable)
+function portrait(nom,h){ nom=PID[nom]||nom; const p=PORTRAITS[nom]; if(!p) return ""; const k=p[h]?h:p.neutre?"neutre":"indifference"; const lib=(HUMEURS[nom]||{})[k]||""; return `<div class="portrait"><img src="${p[k]}" alt="${NOM_PORTRAIT[nom]||nom} · ${lib}"><span>${lib}</span></div>`; }
+// Les adjoints qui vérifient vos dires : Darian s'il est en poste, sinon l'autre adjoint, sinon le sergent de garde.
+function verificateur(){ const a=adjEnPoste(); return a.includes("darian")?"darian":a.length?a[0]:"sergent"; }
 function rFort(){ const st=S.varek.stage,v=VAREK[st],V=S.varek,so=sortVarek();
   const sortTxt={relache:"Si vous tombez : il vous jugera trop faible et vous fera jeter dehors, blessé.",capture:"Si vous tombez : il vous capture.",mort:"Si vous tombez : il vous tue. Vous lui avez déjà trop pris."}[so];
   return `<div class="card"><div class="withp">${portrait("varek",humeurVarek())}<div><div class="eyebrow">Fort de Varek · lecture du danger</div><h2 style="color:var(--steel)">Varek, niveau ${varekNiv()}</h2></div></div>
@@ -2421,7 +2447,7 @@ function rIssue(){ const s=S.scene,x=s.xp; let t="";
       ${g.n?`<p><span class="pill ok">+${g.n} niveau${g.n>1?"x":""}</span> Vous êtes niveau ${S.niv}.</p>`:""}
       ${g.perdu?`<p class="small muted">Plafond atteint : pas plus de ${g.n} niveaux en une seule rencontre. ${g.perdu} XP sont perdus.</p>`:""}`; }
   const ap=(s.appris||[]).concat(s.gains||[]);
-  return `<div class="card ${s.cls}"><h2>${s.titre}</h2><p>${esc(s.texte)}</p>${t}
+  return `<div class="card ${s.cls}">${s.por?`<div class="withp">${portrait(s.por[0],s.por[1])}<div><h2>${s.titre}</h2></div></div>`:`<h2>${s.titre}</h2>`}<p>${esc(s.texte)}</p>${t}
     ${ap.length?`<div class="learn"><b>Ce que vous en retirez</b><ul>${ap.map(a=>`<li>${esc(a)}</li>`).join("")}</ul></div>`:""}
     <div class="row"><button class="btn" data-a="continuer">Continuer</button></div></div>`; }
 
@@ -2448,7 +2474,7 @@ function rParties(){ const P=parties(); if(P.length<2) return `<p class="small m
 function rRevelations(){ const C=comprehension(),n=[C.profil,C.espion,C.rupture].filter(Boolean).length,E=S.espion;
   const lst=S.infos.filter(i=>i.sujet!=="guilde"&&!i.id.startsWith("calme-")&&!i.id.startsWith("fuite-"));
   return `<div class="learn"><b>Terminer n'est pas comprendre · ${n} / 3</b><ul>
-    <li>${C.profil?"☑":"☐"} Qui est Varek : <b>${doctrinal()?"l'ancien révolté, radié après avoir dénoncé un abus":"le despote, radié pour violence"}</b>. ${C.jug?`Vous avez jugé ${C.jug} information(s) sur lui, dont ${C.bons} à juste titre.`:"Vous n'avez jugé aucune information sur lui."}</li>
+    <li>${C.profil?"☑":"☐"} Qui est Varek : <b>${doctrinal()?"Varek le vengeur, radié après avoir dénoncé un abus":"Varek le sanguinaire, radié pour violence"}</b>. ${C.jug?`Vous avez jugé ${C.jug} information(s) sur lui, dont ${C.bons} à juste titre.`:"Vous n'avez jugé aucune information sur lui."}</li>
     <li>${C.espion?"☑":"☐"} L'informateur : <b>${SUSPECTS[E.qui].nom}</b>. ${E.demasque?"Démasqué.":E.alerte?"Il s'est méfié après une fausse accusation.":"Il a renseigné Varek jusqu'au bout."}</li>
     <li>${C.rupture?"☑":"☐"} La rupture entre Varek et l'Académie : ${S.infos.some(i=>i.id==="confidence")?"Orsan vous l'a confiée.":"Orsan ne vous l'a jamais confiée."}</li>${revelationOrsan()}</ul>
     <p class="small muted" style="margin-top:6px">Graine de cette partie : <span class="mono">${S.graine}</span>${S.banc?" · configuration choisie en mode banc":""}. ${["victoire","temoignage","verite","armistice","exil"].includes(S.fin.type)?"Varek, au moment du verdict : "+respectNom(S.varek.respect)+".":""}</p></div>
@@ -2529,7 +2555,7 @@ function rOrsanDemis(fuite){ const G=S.garnison, r=G.relation;
   ${actBtn("orsan-fort","Aider Morvan à renforcer la garnison","Une demi-journée. Défense +2. Morvan accepte l'aide, pas les conseils.","une demi-journée",G.fortif>=3?"Village fortifié au maximum.":orsanAbsent()?"Morvan est en mission.":false)}
   ${actBtn("retour","Revenir au village","","sans temps")}</div></div>`; }
 function rOrsan(){ const G=S.garnison, fuite=S.infos.some(i=>i.id==="pattern"||i.id==="pattern2")||pieces().length>0; if(destitue()) return rOrsanDemis(fuite);
-  return `<div class="card"><div class="eyebrow">Guilde de Valdren · chaîne de commandement</div><h2>Orsan, chef de Guilde · rang S</h2>
+  return `<div class="card"><div class="withp">${portrait("orsan",G.relation>=2?"confiance":S.nuit.soupcon>0?"mefiance":"neutre")}<div><div class="eyebrow">Guilde de Valdren · chaîne de commandement</div><h2>Orsan, chef de Guilde · rang S</h2></div></div>
   <p>Orsan commande cette antenne de l'Académie, corps d'élite autonome vis-à-vis des villages et des rois. Il répond à un commandement régional, dont il n'est pas le plus haut gradé. ${(()=>{ const a=adjEnPoste(); return a.length>=2?"Ses adjoints, Maëlys et Darian, s'aguerrissent en tenant le Gué, avec ou sans vous.":a.length===1?"Son adjoint"+(a[0]==="maelys"?"e":"")+", "+NOM_ADJ[a[0]]+", tient le Gué"+(S.role?" avec vous, "+(acad()?"son nouveau lieutenant":"l'éclaireur de la Guilde"):"")+".":"Ses deux adjoints ne sont plus là : la garnison tient le Gué sans eux."; })()}</p>
   <p class="small muted">Défense du Gué : ${defenseVillage()}. Rang S dans la garnison : ${nbS()+1} (Orsan compris). Fortifications : ${G.fortif}/3. Orsan juge la défense ${defenseVillage()>=menaceSelonOrsan()?"suffisante":"insuffisante"} face à ce qu'il sait de Varek.</p>
   <div class="acts">${actBtn("orsan-histoire","Interroger Orsan sur Varek","Ils ont servi dans la même infanterie. Orsan ne se confie qu'à ceux qui ont défendu le Gué à ses côtés.","")}
@@ -2551,7 +2577,7 @@ function rParole(){return `<div class="card gold"><div class="withp">${portrait(
 function rVerdict(){ const sc=S.scene; sc.choix=sc.choix||[]; const V=S.varek;
   const fin=`${conseilsVarek()}<div class="acts">${actBtn("verdict-arret","L'arrêter : prison de la Guilde, puis transfert à l'Académie","Cinq jours avant le transfert. D'ici là, il reste dans les cellules du Gué.","")}${actBtn("verdict-libre","Le laisser partir, en camouflant sa fuite","Officiellement, il s'est échappé. Vos compagnons d'armes, eux, sauront.","")}${sc.grace?"":actBtn("verdict-tuer","Le tuer","Il n'y aura ni procès, ni transfert. Il y aura des témoins.","")}${actBtn("verdict-paix",doctrinal()?"Négocier un armistice":"Le bannir de la région",doctrinal()?"La Guilde est sauve, mais ses accusations devront être examinées.":"Vous lui imposez l'exil plutôt qu'une prison.","",(sc.refus&&sc.refus.paix)?"Il a refusé.":false)}${sc.parle&&sc.choix.includes("confidence")&&recoupeVarek()?actBtn("verdict-rupture",doctrinal()?"Lui proposer de témoigner, avec Orsan, devant le commandement":"Le juger devant Valdren, au grand jour",doctrinal()?"Faire juger l'injustice qui l'a fait basculer, et pas seulement ses actes.":"Que le village sache ce qu'il est, et ce que la proclamation taisait.","",(sc.refus&&sc.refus.rupture)?"Il a refusé.":false):""}</div>`;
   const refus=sc.refusTexte?`<p class="small" style="border-left:3px solid var(--line);padding-left:8px">${esc(sc.refusTexte)}</p>`:"";
-  if(sc.parle) return `<div class="card gold"><h2>Varek est vaincu, pas son histoire</h2>${sc.lignes.map(l=>`<p>${esc(l)}</p>`).join("")}${refus}<p class="small muted">Varek : ${respectNom(V.respect)}.</p>${fin}</div>`;
+  if(sc.parle) return `<div class="card gold"><div class="withp">${portrait("varek",V.respect>=2?"respect":V.respect<0?"defi":"neutre")}<div><h2>Varek est vaincu, pas son histoire</h2></div></div>${sc.lignes.map(l=>`<p>${esc(l)}</p>`).join("")}${refus}<p class="small muted">Varek : ${respectNom(V.respect)}.</p>${fin}</div>`;
   const sujets=S.infos.filter(i=>i.sujet==="varek");
   return `<div class="card gold"><h2>Varek est vaincu, pas son histoire</h2><p>${sc.lieu==='fort'?'Ses hommes jettent leurs armes dans la cour du fort.':'La milice recule, Orsan reprend la tête de la Guilde.'} Face à vous, Varek dépose son arme.${S.jv&&sc.lieu==='fort'?' Dans la tour, vous trouvez sa lame et son journal de bord.':''}${sc.serre?" Le combat s'est joué à un souffle : il le sait, et vous regarde autrement.":S.varek.crainte?" Vous l'avez dominé. Il évite votre regard.":""} Que lui dire, avant de décider de son sort ?</p>${refus}
   ${sujets.length?`<p class="small muted">Choisissez jusqu'à deux choses que vous savez, ou croyez savoir, sur lui. Ce que vous lui opposez dira aussi qui vous êtes.</p>
@@ -2570,14 +2596,15 @@ function rAtelier(){ let b="";
     <p class="small muted">Vous avez : ${acad()?S.mat.bons+" bons de forge":["bois","crocs","carapace"].map(k=>S.mat[k]+" "+MATS[k]).join(", ")+(mixte()?", "+(S.mat.bons||0)+" bons de forge":"")}. Une commande ne vous coûte pas de temps : elle est prête le lendemain à l'aube.${affinite("epee")?" Votre école est celle de l'épée : vous y progressez plus vite.":" Personne ne vous a appris l'épée : vous progressez plus vite à la dague et à l'arc."}</p>
     ${commandes().length?`<div class="small"><b>Sur l'enclume :</b> ${commandes().map(o=>ARMES[o.w].nom+(S.armes[o.w]<0?" (neuve)":" → rang "+RANGS_ARME[Math.min(3,S.armes[o.w]+o.n)])+", prête le jour "+o.jour+" à l'aube").join(" · ")}</div>`:""}
     <div class="acts">${b}${btnEcouter("forgeron")}</div>${carteConvoi()}</div>`; }
+const HILDA_REPROCHE=.5; // sous cette part de vos PV, Hilda vous reçoit avec un reproche (valeur réglable)
 function rHerbo(){ let b=""; const sc=S.scene;
   Object.keys(REMEDES).forEach(k=>{ const R=REMEDES[k]; b+=actBtn("remede-"+k,R.nom,R.desc,"1 "+PLANTES[R.cout]+" · vous : "+S.plantes[R.cout],S.plantes[R.cout]>0?false:"Il vous faut 1 "+PLANTES[R.cout]+"."); });
   b+=actBtn("retour","Repartir","Le temps ne passe pas.","");
-  return `<div class="card"><div class="withp">${portrait("ilva",S.reco.guerisseuse?"confiance":acad()?"mefiance":"neutre")}<div><div class="eyebrow">Village de Valdren · l'herboristerie</div><h2>Hilda</h2></div></div>
+  return `<div class="card"><div class="withp">${portrait("hilda",S.pv<pvMax()*HILDA_REPROCHE?"reproche":S.reco.guerisseuse?"confiance":acad()?"mefiance":"neutre")}<div><div class="eyebrow">Village de Valdren · l'herboristerie</div><h2>Hilda</h2></div></div>
     <p>${esc(sc.msg||(acad()?"« Tu ne me rapportes que ce qui pousse au bord des chemins. Sors un peu, la nuit, et je te ferai mieux. »":"« Montre-moi ce que tu as trouvé là où personne ne va. »"))}</p>
     <p class="small muted">La ronce-miel vient de la lisière, la mousse noire du marais, le lichen de la gorge, les simples des chemins de mission, la fleur de cendre du dragon.</p>
     <div class="acts">${b}${btnEcouter("guerisseuse")}</div></div>`; }
-function rCharge(){const al=alliesBataille("final");return `<div class="card bad"><div class="eyebrow">Matin du trente-sixième jour</div><h2>Varek engage ses dernières forces</h2>
+function rCharge(){const al=alliesBataille("final");return `<div class="card bad"><div class="withp">${portrait("varek","defi")}<div><div class="eyebrow">Matin du trente-sixième jour</div><h2>Varek engage ses dernières forces</h2></div></div>
   <p>Varek ne partira pas sans s'être présenté face à la Guilde. ${doctrinal()?"Son objectif est la Guilde et, ensuite, le commandement régional de l’Académie.":"Il veut établir son pouvoir sur la vallée."}</p>
   <p class="small muted">${chargeExplication()} Étapes : ${phasesBataille("final").map(p=>p.varek?"Varek":p.nom).join(" → ")}. Avec vous : ${al.map(a=>a.nom).join(", ")}. Le village n'est pas défendu par un seul aventurier.</p><div class="acts">${actBtn("charge","Rejoindre la bataille","Les lignes de la Guilde se déploient autour de vous.","bataille finale")}</div></div>`;}
 
@@ -2646,5 +2673,6 @@ if(a==="orig-acad"||a==="orig-aven"){ S=nouvellePartie(a.slice(5)); S.tuto=false
 }
 // v0.9.6.2 · Noms populaires : plus aucune créature ni figure ordinaire ne porte le nom des Failles (Ours dominant, Lynx des corniches, Ogre brise-pierre, Traqueur silencieux, Chimère de mauvais augure, Errant sans bannière, armurier venu d'on ne sait où). Sur la carte, « les confins » et leur « ? ». Identifiants internes inchangés.
 // v0.9.6.3 · Rencontre nocturne avant l'aube, témoins présents au village, captivité nommée, confiance d'Orsan selon les faits, adjoint détenu hors de la colonne, charge au bouclier après le coup, combattants secondaires, reddition (capturer, laisser fuir, achever), avantages du titre, prison de la Guilde, Ysolde chez Varek.
-const MOTEUR_VERSION="v0.9.6.3";
+// v0.9.6.4 · Portraits validés de onze personnages, affichés à chaque interaction avec un personnage nommé (écrans d'issue compris) ; Ilva devient Hilda dans les portraits ; Mathurin et Hadric nommés ; Ours à crinière ; Varek le vengeur et Varek le sanguinaire ; Ysolde n'est plus « une vieille dame ».
+const MOTEUR_VERSION="v0.9.6.4";
 
