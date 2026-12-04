@@ -94,6 +94,23 @@ VG.carte = (() => {
     B.acteurs();
   };
 
+  // ---------- E-01 · lieux sans action : un nom et une ligne au toucher ou au survol ----------
+  // Positions en unités de la carte (comme les légendes peintes ci-dessus) : [lieu de référence, dx, dy] pour le repère, et la ligne.
+  // Les lignes reprennent le texte du moteur ; celles du Gué et de la route du nord (avant l'affaire du convoi) sont des phrases de géographie, à relire.
+  const REPERES = [
+    { k: "marais", nom: "Marais de la Guivre", ou: ["marais", 1, 4], ligne: () => SECTEURS.marais.risque },
+    { k: "gorge", nom: "Gorge des Traqueurs", ou: ["gorge", 1.5, -1.6], ligne: () => SECTEURS.gorge.risque },
+    { k: "gue", nom: "Le Gué", ou: ["village", 11.5, 3], bas: true, ligne: () => "Le passage de la rivière, au pied de Valdren." },
+    { k: "moulin", nom: "Le vieux moulin", ou: ["moulin", 0, 2.6], ligne: () => "Il n'y a plus de meunier depuis des années.", sauf: l => l.some(x => x.cle === "moulin") },
+    { k: "nord", nom: "La route du nord", ou: ["moulin", 17, -5.4], ligne: () => S.convoi ? "Le convoi de minerai rare destiné à Ivan a disparu sur la route du nord, avec Bram, son convoyeur." : "La route qui quitte la vallée vers le nord." },
+  ];
+  function reperes(z, N) { const Uu = Math.min(z.h, z.w * 1.2) / 100;
+    return REPERES.filter(r => !(r.sauf && r.sauf(lieux))).map(r => { const q = N[r.ou[0]], x = z.x + q[0] * z.w + r.ou[1] * Uu, y = z.y + q[1] * z.h + r.ou[2] * Uu, cote = (x < z.x + z.w * .25 ? " g" : x > z.x + z.w * .75 ? " d" : "") + (r.bas ? " bas" : "");
+      return `<button class="repere${cote}" data-ui="repere" aria-label="${escA(r.nom)}" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px;width:${(Uu * 16).toFixed(0)}px;height:${(Uu * 9).toFixed(0)}px"><span class="rp-b"><b>${esc(r.nom)}</b>${esc(r.ligne())}</span></button>`; }).join(""); }
+  // au toucher : ouvre la bulle (une seule à la fois), qui se referme seule
+  function repere(b) { const ouvert = b.classList.contains("ouvert"); document.querySelectorAll(".repere.ouvert").forEach(x => x.classList.remove("ouvert")); clearTimeout(repere.t);
+    if (!ouvert) { b.classList.add("ouvert"); repere.t = setTimeout(() => b.classList.remove("ouvert"), VG.K.REPERE_MS); } }
+
   // ---------- lecture de ce que le moteur propose ----------
   const PINS = [
     { cle: "village", re: /^Village de Valdren/i, ic: "maison", ton: "gold", nom: "Valdren" },
@@ -128,7 +145,7 @@ VG.carte = (() => {
     // lieux principaux
     const pins = lieux.filter(l => l.pin).map(l => { const q = N[l.cle], x = z.x + q[0] * z.w, y = z.y + q[1] * z.h, urgent = l.els.some(e => /risqué|urgence|décisif/.test(e.textContent)) && false;
       return `<button class="pin t-${l.pin.ton}${sel === l.cle ? " actif" : ""}${l.actifs ? "" : " vide"}" data-lieu="${escA(l.cle)}" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px"><span class="med">${ic(l.pin.ic)}</span><span class="nom">${esc(l.titre)}</span><span class="sous">${esc(l.sur.split("·")[0].trim())}</span></button>`; }).join("");
-    ui.el("carte-pins").innerHTML = pins + `<button class="mystere" data-ui="confins" aria-label="Zone mystérieuse" title="Zone mystérieuse" style="left:${(z.x + .06 * z.w).toFixed(1)}px;top:${(z.y + .1 * z.h).toFixed(1)}px">?</button><div class="pion" style="left:${(z.x + N.village[0] * z.w).toFixed(1)}px;top:${(z.y + N.village[1] * z.h).toFixed(1)}px"></div>`;
+    ui.el("carte-pins").innerHTML = reperes(z, N) + pins + `<button class="mystere" data-ui="confins" aria-label="Zone mystérieuse" title="Zone mystérieuse" style="left:${(z.x + .06 * z.w).toFixed(1)}px;top:${(z.y + .1 * z.h).toFixed(1)}px">?</button><div class="pion" style="left:${(z.x + N.village[0] * z.w).toFixed(1)}px;top:${(z.y + N.village[1] * z.h).toFixed(1)}px"></div>`;
     // pistes secondaires
     ui.el("carte-pistes").innerHTML = lieux.filter(l => !l.pin).map(l => { const k = PISTES.find(q => q[0].test(l.titre)); return `<button class="piste${sel === l.cle ? " actif" : ""}" data-lieu="${escA(l.cle)}">${ic(k ? k[1] : "oeil")}<span>${esc(l.titre)}</span></button>`; }).join("");
     // alertes
@@ -141,6 +158,6 @@ VG.carte = (() => {
   function ouvrir(cle) { sel = sel === cle ? null : cle; VG.son.jouer(sel ? "page" : "clic"); VG.main.rendre({}); }
   function fermer() { if (!sel) return false; sel = null; VG.main.rendre({}); return true; }
 
-  return { rendre, ouvrir, fermer, get sel() { return sel; }, oublier() { sel = null; } };
+  return { rendre, ouvrir, fermer, repere, get sel() { return sel; }, oublier() { sel = null; } };
 })();
 

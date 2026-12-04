@@ -33,7 +33,7 @@ button:focus-visible,.champ:focus-visible{outline:2px solid var(--gold);outline-
   display:flex;align-items:center;gap:8px;background:linear-gradient(rgba(5,8,7,.92),rgba(5,8,7,.55) 70%,rgba(5,8,7,0));transition:opacity .4s,transform .4s}
 .m-titre #hud,.m-origine #hud{opacity:0;pointer-events:none;transform:translateY(-12px)}
 /* G-05 : bouton caméra translucide, sans texte, seulement en combat */
-.hud-cam{display:none}.m-combat #hud>.hud-cam{display:inline-flex;background:rgba(12,16,14,.32);border-color:rgba(233,226,207,.18);opacity:.82}.m-combat #hud>.hud-cam:hover{opacity:1}
+#hud>.hud-cam{display:none}.m-combat #hud>.hud-cam{display:inline-flex;background:rgba(12,16,14,.32);border-color:rgba(233,226,207,.18);opacity:.82}.m-combat #hud>.hud-cam:hover{opacity:1}
 .hud-b{height:38px;border-radius:19px;border:1px solid var(--line2);background:var(--verre);display:inline-flex;align-items:center;gap:8px;padding:0 10px 0 4px;color:var(--fg);position:relative;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .hud-b.rond{width:38px;padding:0;justify-content:center;flex:none}
 .hud-b:hover{border-color:var(--gold)}.hud-b:active{transform:scale(.96)}
@@ -197,6 +197,8 @@ table.cmp td{padding:6px 12px 6px 0;border-top:1px solid var(--line);white-space
 .toast{pointer-events:auto;background:rgba(10,15,13,.94);border:1px solid var(--line2);border-left:3px solid var(--gold);border-radius:10px;padding:8px 12px;font-size:.86rem;box-shadow:0 10px 30px rgba(0,0,0,.5);animation:toast-in .35s cubic-bezier(.2,.8,.2,1) both}
 .toast.rum{border-left-color:var(--steel);color:#cfe6f5}.toast.good{border-left-color:var(--ok)}.toast.bad{border-left-color:var(--bad)}.toast.nuit{border-left-color:var(--night)}.toast.info{border-left-color:var(--gold)}
 .toast.sort{animation:toast-out .4s ease both}
+/* E-04 : portrait du personnage qui parle */
+.toast.avec-por{display:flex;align-items:center;gap:10px;padding:6px 12px 6px 6px}.toast .t-por{flex:none;width:44px;height:44px;border-radius:7px;object-fit:cover;background:#14161d;box-shadow:0 0 0 1px #8a6a2c,0 0 0 2px #0008}
 @keyframes toast-in{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
 @keyframes toast-out{to{opacity:0;transform:translateY(-8px)}}
 
@@ -243,6 +245,14 @@ table.cmp td{padding:6px 12px 6px 0;border-top:1px solid var(--line);white-space
 .mystere{position:absolute;transform:translate(-50%,25%);pointer-events:auto;width:30px;height:30px;padding:0;border-radius:50%;border:1.5px solid var(--night);background:radial-gradient(circle at 35% 28%,#2a2440,#0e0c18 72%);color:var(--night);font-family:var(--display);font-size:1.05rem;font-weight:700;line-height:1;display:grid;place-items:center;cursor:pointer;box-shadow:0 0 0 3px rgba(8,12,10,.8),0 0 14px rgba(169,155,224,.45);transition:transform .15s}
 .mystere:hover{transform:translate(-50%,25%) scale(1.1)}
 .mystere:active{transform:translate(-50%,25%) scale(.94)}
+/* E-01 : lieux sans action ; le repère est invisible, sa bulle apparaît au survol ou au toucher */
+.repere{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;background:none;border:0;padding:0;border-radius:12px;cursor:help;-webkit-tap-highlight-color:transparent}
+.repere:focus-visible{outline:1px dashed var(--gold)}
+.repere .rp-b{position:absolute;left:50%;bottom:calc(100% - 4px);transform:translate(-50%,4px);width:max-content;max-width:min(250px,60vw);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;background:rgba(10,15,13,.95);border:1px solid var(--line2);border-left:3px solid var(--gold);border-radius:10px;padding:6px 10px;font-size:.76rem;line-height:1.35;text-align:left;color:var(--fg);box-shadow:0 8px 24px rgba(0,0,0,.5);z-index:2}
+.repere .rp-b b{display:block;font-family:var(--display);font-style:italic;font-weight:600;font-size:.86rem;color:var(--gold)}
+.repere.g .rp-b{left:0;transform:translate(0,4px)}.repere.d .rp-b{left:auto;right:0;transform:translate(0,4px)}
+.repere:hover,.repere.ouvert{z-index:6}.repere.bas .rp-b{bottom:auto;top:calc(100% - 4px)}
+.repere:hover .rp-b,.repere.ouvert .rp-b{opacity:1;transform:translate(-50%,0)}.repere.g:hover .rp-b,.repere.g.ouvert .rp-b,.repere.d:hover .rp-b,.repere.d.ouvert .rp-b{transform:none}
 .pin.actif .med{background:radial-gradient(circle at 35% 28%,color-mix(in srgb,var(--c) 55%,#1a2019),#0c1310 80%);color:#fff}
 @keyframes pouls{0%{transform:scale(.82);opacity:.75}100%{transform:scale(1.35);opacity:0}}
 .pion{position:absolute;width:14px;height:14px;margin:-34px 0 0 30px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--gold);box-shadow:0 0 0 2px #0b100e,0 4px 10px #000;display:none}

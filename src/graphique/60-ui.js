@@ -71,8 +71,13 @@ VG.ui = (() => {
     const pw = Math.min(W * .46, 560) + 14; return { x: 0, y: m === "carte" ? hudH : 0, w: Math.max(200, W - pw - 8), h: H - (m === "carte" ? hudH : 0) }; }
 
   // ---------- messages volants ----------
-  function toast(texte, cls = "", duree = 4600) { const box = el("toasts"); while (box.children.length >= 3) box.firstChild.remove();
-    const d = document.createElement("div"); d.className = "toast " + cls; d.textContent = texte; box.appendChild(d);
+  // E-04 : por = [id, expression] quand la ligne vient d'un personnage nommé : un petit portrait à gauche du texte
+  function toast(texte, cls = "", por = null, duree = 4600) { const box = el("toasts"); while (box.children.length >= 3) box.firstChild.remove();
+    const d = document.createElement("div"); d.className = "toast " + cls; d.textContent = texte;
+    // (portrait() est ici le test d'orientation de l'écran : celui du moteur est globalThis.portrait)
+    const P = globalThis.portrait, img = por && typeof P === "function" ? (() => { const t = document.createElement("div"); t.innerHTML = P(por[0], por[1]); return t.querySelector("img"); })() : null;
+    if (img) { img.className = "t-por"; img.alt = (img.alt || "").split(" · ")[0]; d.prepend(img); d.classList.add("avec-por"); }
+    box.appendChild(d);
     const sortir = () => { d.classList.add("sort"); setTimeout(() => d.remove(), 380); }; d.addEventListener("click", sortir); setTimeout(sortir, duree); }
 
   // ---------- passage du temps ----------
@@ -83,7 +88,7 @@ VG.ui = (() => {
   const pleinActif = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
   const autonome = () => (window.matchMedia && matchMedia("(display-mode: fullscreen), (display-mode: standalone)").matches) || navigator.standalone === true;
   function pleinEcran(force) { const d = document.documentElement, on = force == null ? !pleinActif() : force;
-    try { if (on) { const f = d.requestFullscreen || d.webkitRequestFullscreen; if (!f) { toast(/iPhone|iPad|iPod/.test(navigator.userAgent) ? "Sur iPhone : bouton Partager, puis « Sur l'écran d'accueil ». Le jeu s'ouvrira en plein écran." : "Le plein écran n'est pas disponible dans ce navigateur.", "info", 7000); return false; }
+    try { if (on) { const f = d.requestFullscreen || d.webkitRequestFullscreen; if (!f) { toast(/iPhone|iPad|iPod/.test(navigator.userAgent) ? "Sur iPhone : bouton Partager, puis « Sur l'écran d'accueil ». Le jeu s'ouvrira en plein écran." : "Le plein écran n'est pas disponible dans ce navigateur.", "info", null, 7000); return false; }
         const r = f.call(d, { navigationUI: "hide" }); if (r && r.catch) r.catch(() => {}); if (screen.orientation && screen.orientation.unlock) { try { screen.orientation.unlock(); } catch (e) {} } }
       else { const f = document.exitFullscreen || document.webkitExitFullscreen; if (f && pleinActif()) f.call(document); } } catch (e) {}
     return true; }

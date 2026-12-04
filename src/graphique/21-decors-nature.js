@@ -330,30 +330,34 @@
   // ---------- L'antre du dragon ----------
   // La moitié droite du plan moyen reste vide et lumineuse : c'est là que se tient la bête.
   D.antre = B => { const n = B.nuit, Uu = B.U, X = B.X, Y = B.Y, x0 = B.x0, x1 = B.x1, L = x1 - x0;
-    const c = n ? { fond: "#08060a", fond2: "#22151b", lueur: "#7c3c2a", roc: "#0e0a0d", roc2: "#2c1b1f", sol: "#130c0e", pre: "#030203", brume: "#84483a", rai: "#a9c8ff", ciel: "#16264a", or: "#b8954e", or2: "#4c3a22" }
+    // E-02 : la nuit, une seule source de lumière, le lit de braises où dort la bête ; pas de lune par la brèche, l'or reste dans l'ombre
+    const c = n ? { fond: "#040305", fond2: "#0d0709", lueur: "#3c170e", roc: "#070506", roc2: "#170d0e", sol: "#0b0607", pre: "#020102", brume: "#4c2418", rai: "#a9c8ff", ciel: "#0a1224", or: "#7a5c30", or2: "#2c2012" }
                 : { fond: "#0d0907", fond2: "#2c1b12", lueur: "#8c5432", roc: "#120d0b", roc2: "#35241a", sol: "#17100c", pre: "#040302", brume: "#9a6844", rai: "#ffe6b0", ciel: "#f3e2b4", or: "#d6ab52", or2: "#5e4520" };
-    B.lum = { col: n ? "#b9d0ff" : "#ffdca0", dir: -1, amb: n ? "#2a1416" : "#3a2010", brume: c.brume };
-    const bx = X(.27), bl = Uu * 8, yS = Y(.875);
+    B.lum = n ? { col: "#ff9a5a", dir: 1, amb: "#120808", brume: c.brume } : { col: "#ffdca0", dir: -1, amb: "#3a2010", brume: c.brume };
+    const bx = X(.27), bl = Uu * 8, yS = Y(.875), braise = [X(.72), Y(.86)];
     // le fond de la grotte : pénombre chaude, le ciel par la brèche du toit
     let ctx = B.couche(0); ctx.fillStyle = G.lin(ctx, 0, 0, 0, Y(.9), [[0, c.fond], [.45, c.fond2], [1, c.lueur]]); ctx.fillRect(x0, 0, L, B.H);
     ctx.fillStyle = G.lin(ctx, 0, 0, 0, Y(.1), [[0, c.ciel], [1, mixc(c.ciel, c.fond2, .35)]]); ctx.beginPath(); ctx.ellipse(bx, 0, bl * 2.2, Y(.1), 0, 0, TAU); ctx.fill();
-    if (n) { G.stars(ctx, bx - bl * 1.8, 0, bx + bl * 1.8, Y(.12), 16, 5, "#dfe8ff"); G.astre(ctx, bx + Uu * 1.5, Y(.045), Uu * 2, "#eef3ff", "#8fb1ff", true); } else G.glow(ctx, bx, 0, Uu * 13, "#fff6d8", .5);
-    G.glow(ctx, X(.68), Y(.62), Uu * 78, P.braise, n ? .28 : .24); G.glow(ctx, X(.76), Y(.76), Uu * 42, P.feu, n ? .2 : .17); G.glow(ctx, X(.18), Y(.8), Uu * 42, P.or, .1);
-    B.dyn(0, (x, t) => G.glow(x, X(.74), Y(.74), Uu * (34 + Math.sin(t * .7) * 3), P.feu2, (n ? .1 : .07) * (.7 + .3 * Math.sin(t * 1.6) * Math.sin(t * .53))));
+    if (n) { G.stars(ctx, bx - bl * 1.8, 0, bx + bl * 1.8, Y(.12), 7, 5, "#8a96b8");
+      G.glow(ctx, braise[0], braise[1], Uu * 46, P.braise, .3); G.glow(ctx, braise[0], braise[1], Uu * 20, P.feu, .22);
+      B.dyn(0, (x, t) => G.glow(x, braise[0], braise[1] - Uu * 2, Uu * (24 + Math.sin(t * .9) * 3), P.feu2, .12 * (.7 + .3 * Math.sin(t * 1.7) * Math.sin(t * .61)))); }
+    else { G.glow(ctx, bx, 0, Uu * 13, "#fff6d8", .5);
+      G.glow(ctx, X(.68), Y(.62), Uu * 78, P.braise, .24); G.glow(ctx, X(.76), Y(.76), Uu * 42, P.feu, .17); G.glow(ctx, X(.18), Y(.8), Uu * 42, P.or, .1);
+      B.dyn(0, (x, t) => G.glow(x, X(.74), Y(.74), Uu * (34 + Math.sin(t * .7) * 3), P.feu2, .07 * (.7 + .3 * Math.sin(t * 1.6) * Math.sin(t * .53)))); }
     // parois et concrétions du fond, pâlies par la lueur : hautes à gauche, basses à droite
     ctx = B.couche(.12); const lo = mixc(c.roc2, c.lueur, .5), rc = rng("a-col");
     const yP1 = plafond(ctx, B, .2, 4, 11, lo, { jag: 1.5, arc: 12, arcD: 5, breche: { x: bx + Uu, l: bl * 1.15 } });
     stalactites(ctx, x0, x1, yP1, Uu * 11, lo, rc, Math.round(L / (Uu * 7)));
     [[.02, 40, 5.5], [.11, 24, 3.6], [.19, 12, 2.6], [.4, 8, 2.2], [.475, 15, 2.8], [.57, 6, 2], [.66, 4, 1.8], [.8, 5, 2.2], [.985, 34, 5.5]].forEach(([u, h, w]) => pic(ctx, X(u), Y(.87), Uu * w, Uu * h, lo, rc.r(-1, 1) * Uu));
     pic(ctx, X(.02), yP1(X(.02)) - Uu, Uu * 5, -Uu * 22, lo); pic(ctx, X(.985), yP1(X(.985)) - Uu, Uu * 5, -Uu * 20, lo);
-    nappe(ctx, B, Y(.4), Y(.98), c.brume, n ? .26 : .3, .75);
+    nappe(ctx, B, Y(.4), Y(.98), c.brume, n ? .14 : .3, .75);
     // la voûte et sa brèche, le rai de lumière
     ctx = B.couche(.3); const rv = rng("a-voute"), cv = G.lin(ctx, 0, 0, 0, Y(.42), [[0, c.roc], [1, mixc(c.roc, c.roc2, .8)]]);
     const yP2 = plafond(ctx, B, .09, 4, 23, cv, { jag: 2, arc: 15, arcD: 6, breche: { x: bx, l: bl } });
     stalactites(ctx, x0, X(.17), yP2, Uu * 20, cv, rv, 5); stalactites(ctx, X(.36), X(.62), yP2, Uu * 8, cv, rv, 6); stalactites(ctx, X(.62), x1, yP2, Uu * 7, cv, rv, 8);
-    G.shafts(ctx, bx, -Uu * 3, yS + Uu * 5, bl * 1.8, c.rai, n ? .26 : .3, 7, 7, -.1);
-    ovale(ctx, bx + yS * .1, yS - Uu * .5, Uu * 16, Uu * 3.4, c.rai, n ? .3 : .34);
-    B.part(.3, "poussiere", { x: bx - bl, y: Y(.05), w: bl * 3.4, h: yS - Y(.05) }, { n: 24, col: c.rai });
+    if (!n) { G.shafts(ctx, bx, -Uu * 3, yS + Uu * 5, bl * 1.8, c.rai, .3, 7, 7, -.1);
+      ovale(ctx, bx + yS * .1, yS - Uu * .5, Uu * 16, Uu * 3.4, c.rai, .34);
+      B.part(.3, "poussiere", { x: bx - bl, y: Y(.05), w: bl * 3.4, h: yS - Y(.05) }, { n: 24, col: c.rai }); }
     // le trésor : un amas d'or à gauche, qui s'étale en nappe basse vers la droite
     ctx = B.couche(.5); const ro = rng("a-or"), et = [];
     const prof = x => yS - Uu * (19 * Math.exp(-Math.pow((x - X(.07)) / (Uu * 26), 2)) + 6 * Math.exp(-Math.pow((x - X(.41)) / (Uu * 11), 2)) + 4 * Math.exp(-Math.pow((x - X(.97)) / (Uu * 15), 2)) + 1.5 + (fbm1(x / (Uu * 7), 41, 3) - .5) * 2.2);
@@ -371,17 +375,17 @@
       ctx.fillStyle = cl ? rgba(mix(c.or, "#fff3c0", .35), ro.r(.25, .7)) : rgba(c.or2, ro.r(.3, .75)); ctx.beginPath(); ctx.ellipse(x, y, Uu * ro.r(.3, .62), Uu * ro.r(.12, .24), ro.r(-.4, .4), 0, TAU); ctx.fill();
       if (cl && k < .5 && et.length < 30 && ro() < .2) et.push([x, y, ro.r(.7, 1.6), ro.r(0, TAU)]); }
     ctx.strokeStyle = rgba(mix(c.or, "#fff3c0", .4), .55); ctx.lineWidth = Math.max(1, Uu * .22); ctx.beginPath(); for (let x = x0; x <= x1 + 3; x += 3) ctx.lineTo(x, prof(x) + Uu * .1); ctx.stroke();
-    ovale(ctx, bx + yS * .1, prof(bx + yS * .1) + Uu * 2, Uu * 15, Uu * 6, c.rai, n ? .3 : .36); ctx.restore();
-    ovale(ctx, X(.1), yS - Uu * 9, Uu * 34, Uu * 13, P.or, n ? .07 : .1);
+    if (!n) ovale(ctx, bx + yS * .1, prof(bx + yS * .1) + Uu * 2, Uu * 15, Uu * 6, c.rai, .36); ctx.restore();
+    if (!n) ovale(ctx, X(.1), yS - Uu * 9, Uu * 34, Uu * 13, P.or, .1);
     const cos = mixc(P.os, c.fond2, .5); cotes(ctx, X(.5), yS + Uu * .4, Uu * 9, Uu * 3.6, cos, ro, 6); crane(ctx, X(.575), yS + Uu * .6, Uu * 3.2, cos, 1);
     // scintillements : une trentaine de pièces qui accrochent la lumière, chacune à son rythme
     B.dyn(.5, (x, t) => { const tile = G.glowTile("#fff1c4"); x.save(); x.globalCompositeOperation = "lighter"; x.fillStyle = "#fff8dc";
-      for (let i = 0; i < et.length; i++) { const e = et[i], a = Math.pow(Math.max(0, Math.sin(t * e[2] + e[3])), 8); if (a < .04) continue; const d = Uu * (.9 + 1.5 * a);
+      for (let i = 0; i < et.length; i++) { const e = et[i], a = Math.pow(Math.max(0, Math.sin(t * e[2] + e[3])), 8) * (n ? .3 : 1); if (a < .04) continue; const d = Uu * (.9 + 1.5 * a);
         x.globalAlpha = a * .8; x.drawImage(tile, e[0] - d / 2, e[1] - d / 2, d, d); x.fillRect(e[0] - d * .6, e[1] - .5, d * 1.2, 1); x.fillRect(e[0] - .5, e[1] - d * .6, 1, d * 1.2); } x.restore(); });
     // le sol de roche, semé de pièces
     ctx = B.couche(.7); terre(ctx, B, .868, 1, 61, [[0, mixc(c.sol, c.lueur, .55)], [.25, mixc(c.sol, c.lueur, .14)], [1, mixc(c.sol, "#000", .5)]], 1.6, .4);
     const rs = rng("a-sol"); for (let i = 0; i < 80; i++) { const k = rs(), cl = rs() < .4; ctx.fillStyle = cl ? rgba(mix(c.or, "#fff3c0", .2), rs.r(.3, .7)) : rgba(mix(c.or, c.or2, .6), rs.r(.4, .8)); ctx.beginPath(); ctx.ellipse(lerp(x0, x1, rs()), lerp(Y(.885), Y(.99), k), Uu * rs.r(.35, .6) * (.8 + k * .6), Uu * rs.r(.12, .2) * (.8 + k * .6), rs.r(-.3, .3), 0, TAU); ctx.fill(); }
-    ovale(ctx, bx + yS * .1 + Uu * 2, Y(.9), Uu * 15, Uu * 2.6, c.rai, n ? .16 : .2);
+    if (n) ovale(ctx, braise[0], braise[1] + Uu * 2, Uu * 22, Uu * 3.4, P.braise, .28); else ovale(ctx, bx + yS * .1 + Uu * 2, Y(.9), Uu * 15, Uu * 2.6, c.rai, .2);
     B.sol = Y(.9);
     B.acteurs();
     // premier plan : concrétions noires dans les coins, braises qui montent
@@ -392,6 +396,8 @@
     O.rochers(ctx, x0, x1, yB + Uu, Uu * 3.6, c.pre, rp, 12);
     socle(ctx, B, c.pre);
     B.part(1, "braise", { x: X(.3), y: Y(.5), w: X(1.02) - X(.3), h: Y(.96) - Y(.5) }, { n: 26, scale: Uu / 7.2 });
+    // E-02 : la nuit, tout ce qui est loin des braises retombe dans le noir (personnages compris)
+    if (n) { ctx.fillStyle = G.rad(ctx, braise[0], braise[1] - Uu * 6, Uu * 12, Uu * 100, [[0, "rgba(0,0,0,0)"], [.45, rgba("#000000", VG.K.ANTRE_NUIT_OMBRE * .55)], [1, rgba("#000000", VG.K.ANTRE_NUIT_OMBRE)]]); ctx.fillRect(x0, 0, L, B.H); }
   };
 
   // bois de cerf : deux merrains et leurs andouillers

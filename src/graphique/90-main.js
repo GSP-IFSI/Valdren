@@ -71,7 +71,7 @@ VG.main = (() => {
   const avant = () => ({ jour: S.jour, moment: S.moment, log0: S.log[0], niv: S.niv, or: S.or || 0, origine: S.origine, fin: !!S.fin });
   function apres(av, a) {
     const i = S.log.indexOf(av.log0), neufs = (i < 0 ? S.log.slice(0, 3) : S.log.slice(0, i)).slice(0, 3);
-    if (av.origine && S.origine) neufs.reverse().forEach((l, k) => setTimeout(() => ui.toast(l.t, l.c), 250 + k * 500));
+    if (av.origine && S.origine) neufs.reverse().forEach((l, k) => setTimeout(() => ui.toast(l.t, l.c, l.p), 250 + k * 500));
     if (S.origine && !S.fin && av.origine && (S.jour !== av.jour || S.moment !== av.moment)) ui.passage(S.moment === 1, S.jour);
     else if (!av.origine && S.origine) ui.passage(false, 1, "Trente-cinq jours avant l'offensive");
     if (S.niv > av.niv) setTimeout(() => VG.son.jouer("niveau"), 500); else if ((S.or || 0) > av.or) VG.son.jouer("or");
@@ -102,6 +102,7 @@ VG.main = (() => {
       case "conf-oui": case "conf-non": if (ui.confirmer.res) { const r = ui.confirmer.res; ui.confirmer.res = null; r(c === "conf-oui"); } break;
       case "fermer-lieu": VG.carte.fermer(); break;
       case "alerte": cible.classList.toggle("ouverte"); break;
+      case "repere": VG.carte.repere(cible); break;
     } }
   function entrer() { VG.son.eveiller(); VG.son.jouer("page"); if (matchMedia("(pointer: coarse)").matches && !ui.pleinActif()) { try { const d = document.documentElement, f = d.requestFullscreen || d.webkitRequestFullscreen; if (f) { const r = f.call(d, { navigationUI: "hide" }); if (r && r.catch) r.catch(() => {}); } } catch (e) {} }
     enJeu = true; ui.marquerLog(); rendre({}); }

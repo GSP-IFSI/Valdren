@@ -616,7 +616,8 @@ const aGarde=()=>S.tech.garde||S.tech.gardeApprise;
 const blk=()=>clamp((aGarde()?K.blkG:K.blk)+ARMES[S.arme].blk-(S.arme==="epee"?.03*dextR("epee"):0)-(S.arme==="epee"&&S.equip&&S.equip.bouclier?.12:0)+(S.arme==="dague"&&S.equip&&S.equip.dague2?.1:0),.15,.9);
 const rangMax=()=>!acad()&&!S.mentor&&!S.role?1:3;
 const soutien=()=>(S.rival.allie&&(!acad()||S.feuVert))||S.renom>=40;
-function dire(t,c){ S.log.unshift({j:S.jour,t,c:c||""}); if(S.log.length>60) S.log.pop(); }
+/* E-04 : p = [id, expression] facultatif, quand la ligne vient d'un personnage nommé ; la notification montre son portrait. Les anciennes sauvegardes (sans p) restent valides. */
+function dire(t,c,p){ const l={j:S.jour,t,c:c||""}; if(p) l.p=p; S.log.unshift(l); if(S.log.length>60) S.log.pop(); }
 const noter=t=>S.notes.push(t);
 function fait(k){ if(S.faits.includes(k)) return 0; S.faits.push(k); S.pend.push(k); gainT("flair",1); return FAITS[k][0]; }
 function gainT(k,n){ if(K.v02) return; const f=acad()&&S.moment===0?.5:1, av=tl(k); S.tp[k]+=n*f; const ap=tl(k);
@@ -684,9 +685,9 @@ function repos(){ S.camp.eloigne=false; let t;
   if(ferme("aubergiste")){ S.pv=Math.max(S.pv,Math.round(pvMax()*.6)); t="L'auberge du Gué tourne sans son patron : un lit froid, pas de repas. Vous ne récupérez qu'à moitié."; }
   else { S.pv=pvMax(); t="Une nuit à l'auberge du Gué. Vos forces sont revenues."; }
   if(S.reco.aubergiste&&S.blessure>0){ S.blessure=Math.max(0,S.blessure-2); t+=" Mathurin a laissé une bouillotte et un bouillon : votre blessure se referme plus vite."; }
-  dire(t); avancer(1); }
-function ilva(){ const r=S.reco.guerisseuse; S.blessure=0; S.pv=r?pvMax():Math.min(pvMax(),S.pv+Math.round(pvMax()*.5)); S.herbes+=r?3:2;
-  dire(r?"Hilda ne vous laisse rien payer. Elle vous a vu vous entraîner à l'aube. Soigné entièrement, trois herbes du marais en poche.":"Hilda vous soigne et vous donne deux herbes contre l'eau du marais.","good"); avancer(1); }
+  dire(t,"",ferme("aubergiste")?null:["aubergiste","neutre"]); avancer(1); }
+function ilva(){ const r=S.reco.guerisseuse, h=humeurHilda(); S.blessure=0; S.pv=r?pvMax():Math.min(pvMax(),S.pv+Math.round(pvMax()*.5)); S.herbes+=r?3:2;
+  dire(r?"Hilda ne vous laisse rien payer. Elle vous a vu vous entraîner à l'aube. Soigné entièrement, trois herbes du marais en poche.":"Hilda vous soigne et vous donne deux herbes contre l'eau du marais.","good",["hilda",h]); avancer(1); }
 function forge(secret){ S.obj.ecailles--; S.obj.cuirasse++; const dv=[0,12,18][Math.min(2,S.obj.cuirasse)];
   if(secret){ const vite=S.reco.forgeron; dire((vite?"Le forgeron vous ouvre l'atelier avant l'aube, sans un mot.":"Deux veilles derrière la forge, volets clos.")+" Personne n'a vu l'écaille. Cuirasse d'écaille : défense +"+dv+".","good"); avancer(vite?1:2); }
   else { dire("Le forgeron travaille l'écaille devant tout le marché. Cuirasse d'écaille : défense +"+dv+".","good"); renomRoute(25,"une écaille de dragon sur l'enclume"); avancer(1); } }
@@ -727,7 +728,7 @@ const chanceSurpris=dragon=>acad()?GARDE_RANG[S.rang||0]:clamp((dragon?.35:.18)-
 function indulgence(dragon){ if(!acad()||S.rang<2) return false; S.nuit.vu=(S.nuit.vu||0)+1;
   if(S.rang>=3){ S.nuit.soupcon=(S.nuit.soupcon||0)+1; dire("Une sentinelle vous a vu passer"+(dragon?" vers la Crête":"")+". Elle salue un rang S et se tait. Mais au matin, on murmure sur vos sorties nocturnes.","rum"); return true; }
   S.nuit.prisA=(S.nuit.prisA||0)+1; if(S.nuit.prisA>=3){ S.nuit.prisA=0; return false; }
-  dire("Hadric, le sergent de garde, vous reconnaît : rang A. « Je n'ai rien vu. » Encore une fois, et il devra faire son rapport ("+S.nuit.prisA+" / 3).","nuit"); return true; }
+  dire("Hadric, le sergent de garde, vous reconnaît : rang A. « Je n'ai rien vu. » Encore une fois, et il devra faire son rapport ("+S.nuit.prisA+" / 3).","nuit",["sergent","neutre"]); return true; }
 function sanction(dragon){ S.stats.surpris++; let txt;
   if(S.renom>=40) txt="Hadric, le sergent de garde, vous reconnaît. Une tape sur l'épaule : « Pas vu, pas pris. Rentre. » Votre renom vous vaut un passe-droit.";
   else if(Math.random()<.5){ S.nuit.bateau=true; txt="Les gardes vous ramènent. Sanction : votre prochain contrat sera une mission bateau, payée moitié."; }
@@ -1522,7 +1523,7 @@ function roleRepondre(oui){ if(oui){ S.role=true; S.garnison.relation++; renomRo
     if(acad()) dire("Les cellules de la Guilde vous sont ouvertes : on vous y laissera écouter et interroger les prisonniers.","good");
     else { dire("La Guilde vous ouvre ses contrats de rang A et S. Ivan acceptera désormais ses bons de forge, et forgera pour vous un rang plus haut.","good");
       if(S.rang===1&&S.parRang[1]>=2){ S.rang=2; dire("Vos deux contrats de rang B suffisent : la Guilde vous promeut au rang A.","good"); } } }
-  else dire("Vous déclinez. Orsan hoche la tête : « La porte reste ouverte. »","rum"); aller({t:"carte"}); }
+  else dire("Vous déclinez. Orsan hoche la tête : « La porte reste ouverte. »","rum",["orsan","neutre"]); aller({t:"carte"}); }
 // Les anciens captifs ont vu tourner la garde. Il faut 7 jours de captivité à eux deux pour qu'ils aient compris ses habitudes.
 function interrogerCaptif(k){ const V=S.varek, f=joursFaibles(), nom=k==="forgeron"?"Ivan":"Hilda", autre=k==="forgeron"?"guerisseuse":"forgeron", nomA=k==="forgeron"?"Hilda":"Ivan", n=captivite();
   if(n<7){ const tenus=Object.keys(OTAGES).filter(x=>V.capJour[x]).map(x=>x==="forgeron"?"Ivan":"Hilda");
@@ -1602,7 +1603,7 @@ function convocChoix(k){ const C=S.convoc, G=S.garnison, E=S.espion, ap=[];
 function hildaCouvre(){ const s=(S.sauves||{}).guerisseuse; if(!s||ferme("guerisseuse")) return false; return s==="nuit"?true:(S.convoc.couvreTire??(S.convoc.couvreTire=Math.random()<.5)); }
 function materiel(k){ return k==="herbes"?Object.values(S.plantes).some(n=>n>0)||Object.values(S.remedes||{}).some(n=>n>0):S.stats.nuits>0; }
 function verifMatin(){ const C=S.convoc; if(!C||!C.verif||C.verif.fait) return; const V=C.verif;
-  if(V.k==="herbes"&&hildaCouvre()&&S.jour===V.jour-1&&!V.prevenu){ V.prevenu=true; dire("Hilda vous retient par la manche : « Les adjoints d'Orsan posent des questions sur toi. Je leur dirai ce qu'il faut. »","good"); }
+  if(V.k==="herbes"&&hildaCouvre()&&S.jour===V.jour-1&&!V.prevenu){ V.prevenu=true; dire("Hilda vous retient par la manche : « Les adjoints d'Orsan posent des questions sur toi. Je leur dirai ce qu'il faut. »","good",["hilda","confiance"]); }
   if(S.jour<V.jour||orsanAbsent()) return; V.fait=true; S.evt.push({t:"verif"}); }
 function rVerif(){ const V=S.convoc.verif, couvre=V.k==="herbes"&&hildaCouvre();
   return `<div class="card bad"><div class="withp">${portrait(V.k==="herbes"?verificateur():"sergent","mefiance")}<div><div class="eyebrow">Guilde · ${adjPref("darian","Hadric")} vous attend</div><h2>« Ta version ne tient pas »</h2></div></div>
@@ -2597,10 +2598,11 @@ function rAtelier(){ let b="";
     ${commandes().length?`<div class="small"><b>Sur l'enclume :</b> ${commandes().map(o=>ARMES[o.w].nom+(S.armes[o.w]<0?" (neuve)":" → rang "+RANGS_ARME[Math.min(3,S.armes[o.w]+o.n)])+", prête le jour "+o.jour+" à l'aube").join(" · ")}</div>`:""}
     <div class="acts">${b}${btnEcouter("forgeron")}</div>${carteConvoi()}</div>`; }
 const HILDA_REPROCHE=.5; // sous cette part de vos PV, Hilda vous reçoit avec un reproche (valeur réglable)
+const humeurHilda=()=>S.pv<pvMax()*HILDA_REPROCHE?"reproche":S.reco.guerisseuse?"confiance":acad()?"mefiance":"neutre";
 function rHerbo(){ let b=""; const sc=S.scene;
   Object.keys(REMEDES).forEach(k=>{ const R=REMEDES[k]; b+=actBtn("remede-"+k,R.nom,R.desc,"1 "+PLANTES[R.cout]+" · vous : "+S.plantes[R.cout],S.plantes[R.cout]>0?false:"Il vous faut 1 "+PLANTES[R.cout]+"."); });
   b+=actBtn("retour","Repartir","Le temps ne passe pas.","");
-  return `<div class="card"><div class="withp">${portrait("hilda",S.pv<pvMax()*HILDA_REPROCHE?"reproche":S.reco.guerisseuse?"confiance":acad()?"mefiance":"neutre")}<div><div class="eyebrow">Village de Valdren · l'herboristerie</div><h2>Hilda</h2></div></div>
+  return `<div class="card"><div class="withp">${portrait("hilda",humeurHilda())}<div><div class="eyebrow">Village de Valdren · l'herboristerie</div><h2>Hilda</h2></div></div>
     <p>${esc(sc.msg||(acad()?"« Tu ne me rapportes que ce qui pousse au bord des chemins. Sors un peu, la nuit, et je te ferai mieux. »":"« Montre-moi ce que tu as trouvé là où personne ne va. »"))}</p>
     <p class="small muted">La ronce-miel vient de la lisière, la mousse noire du marais, le lichen de la gorge, les simples des chemins de mission, la fleur de cendre du dragon.</p>
     <div class="acts">${b}${btnEcouter("guerisseuse")}</div></div>`; }
