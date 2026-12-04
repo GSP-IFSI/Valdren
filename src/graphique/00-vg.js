@@ -92,6 +92,7 @@ VG.K = {
   CAM_MARGE: 8,            // marge gardée entre un combattant et le bord de la zone libre, en pixels CSS
   // E-01 · carte : la bulle d'un lieu sans action, ouverte au toucher, se referme après ce délai (ms)
   REPERE_MS: 5000,
+  REPERE_CIBLE: 40,       // … taille minimale de sa zone tactile, en pixels CSS (J-04 : sous 40 px, le doigt la manque sur téléphone)
   // E-02 · antre d'Azharel la nuit : opacité de l'ombre loin du lit de braises (seule source de lumière)
   ANTRE_NUIT_OMBRE: .6,
 };
