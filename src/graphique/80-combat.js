@@ -31,7 +31,7 @@ VG.combat = (() => {
   function spritesEnnemi(c) { const k = c.kind, n = (c.nom || "").toLowerCase(), un = (nom, opts) => [{ nom, opts: opts || {} }];
     if (k === "dragon") return un("dragon"); if (k === "morghal") return un("morghal"); if (k === "varek") return un("varek"); if (k === "rival") return un(acad() ? "kael" : "selena");
     if (/vieux gris/.test(n)) return un("vieux-gris"); if (/meute/.test(n)) return [{ nom: "loup" }, { nom: "loup", opts: { seed: 2 } }, { nom: "loup", opts: { seed: 3 } }]; if (/loup/.test(n)) return un("loup");
-    if (/sanglier/.test(n)) return un("sanglier", { geant: /géant/.test(n) }); if (/ours/.test(n)) return un("ours"); if (/cerf/.test(n)) return un("cerf"); if (/guivre/.test(n)) return un("guivre"); if (/crapaud/.test(n)) return un("crapaud");
+    if (/sanglier/.test(n)) return un("sanglier", { geant: /géant/.test(n) }); if (/ours/.test(n)) return un(/crinière/.test(n) ? "ours-criniere" : "ours"); if (/cerf/.test(n)) return un("cerf"); if (/guivre/.test(n)) return un("guivre"); if (/crapaud/.test(n)) return un("crapaud");
     if (/lynx/.test(n)) return un("lynx"); if (/ogre/.test(n)) return un("ogre"); if (/chimère/.test(n)) return un("chimere"); if (/errant/.test(n)) return un("exile"); if (/traqueur/.test(n)) return un("traqueur");
     if (/rôdeur/.test(n)) return un("rodeur"); if (/pillard/.test(n)) return un("pillard"); if (/déserteur/.test(n)) return un("deserteur"); if (/bretteur/.test(n)) return un("bretteur"); if (/maître d'armes/.test(n)) return un("maitre");
     if (/chasseur/.test(n)) return un("chasseur"); if (/tueur/.test(n)) return un("sicaire"); if (/geôliers/.test(n)) return [{ nom: "geolier" }, { nom: "garde", opts: { seed: 2 } }]; if (/geôlier/.test(n)) return un("geolier");

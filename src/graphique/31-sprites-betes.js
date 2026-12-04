@@ -234,6 +234,22 @@
       touche: { cou: .35, tete: -.4 }, garde: { ey: 9, cou: -.25 } },
     larg: 270, haut: 196, sous: 14, ech: .36, ombreK: .2 };
 
+  // ours à crinière (2.B) : le même ours, avec une épaisse fourrure autour du cou et des épaules
+  // (pelage, gabarit et crinière qui gonfle restent à valider : rien n'est changé de ce côté)
+  const collerette = (ctx, sp, c, t, ph, e) => { const n = sp.length - 1, i0 = Math.round(.52 * n), i1 = Math.round(.9 * n), L = k => (4.5 + 5 * bell(k, .5)) * (1 + e.heris * .1);
+    ctx.fillStyle = c.crin; crins(ctx, sp, 2, i0, i1 + 2, L, 6.5, 1.15, e.jit, 3.4); crins(ctx, sp, 3, i0 + 1, i1 + 2, k => L(k) * 1.05, 6, .8, e.jit, 3.2);
+    // la fourrure couvre le flanc du cou : bord arrière en mèches, du dos au poitrail
+    const q0 = sp[i0], q1 = sp[i1], tops = [], bas = [];
+    for (let i = i0; i <= i1; i++) { tops.push(bord(sp[i], 2, -1.5)); bas.push(bord(sp[i], 3, -2)); }
+    ctx.fillStyle = c.crin; ctx.beginPath(); tops.forEach(([x, y], j) => j ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); for (let j = bas.length - 1; j >= 0; j--) ctx.lineTo(bas[j][0], bas[j][1]);
+    const dl = Math.hypot(q1[0] - q0[0], q1[1] - q0[1]) || 1, rx = (q0[0] - q1[0]) / dl, ry = (q0[1] - q1[1]) / dl, m = 6; // vers l'arrière du corps
+    for (let j = 0; j <= m; j++) { const k = j / m, l = (j % 2 ? 7.5 : 2.5) * (.8 + .4 * e.jit[j]); ctx.lineTo(lerp(bas[0][0], tops[0][0], k) + rx * l, lerp(bas[0][1], tops[0][1], k) + ry * l); }
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = rgba(c.corps, .55); ctx.lineWidth = .8; ctx.lineCap = "round"; ctx.beginPath();
+    for (let j = 1; j < tops.length - 1; j += 2) { const [x0, y0] = tops[j], [x1, y1] = bas[j], f = Math.sin(t * 1.1 + ph + j) * .4; for (let s = .25; s < .9; s += .3) { const x = lerp(x0, x1, s), y = lerp(y0, y1, s); ctx.moveTo(x, y); ctx.lineTo(x - 3.2 + f, y + 1.6); } }
+    ctx.stroke(); };
+  const OURS_CRIN = variante(OURS, { sur: collerette, crin: { gorge: [.55, .96, 9, 4.5] } });
+
   // cerf aux bois de fer : la ramure est d'acier, du fer sombre de la meule à la pointe polie
   function ramure(ctx, x, y, k, loin) { ctx.save(); ctx.translate(x, y); if (loin) { ctx.translate(3.5, -.5); ctx.rotate(.2); } ctx.scale(k, k);
     ctx.fillStyle = G.lin(ctx, -10, 0, 8, -60, loin ? [[0, "#2b3237"], [.6, "#586369"], [1, "#8a959c"]] : [[0, "#444e55"], [.45, "#8f9ba3"], [1, "#eaf1f4"]]);
@@ -378,6 +394,7 @@
   S_.def("vieux-gris", o => quadrupede(bete(VIEUX, o)));
   S_.def("sanglier", o => quadrupede(bete(o.geant ? variante(SANGLIER, { ech: .34, bosse: 7, tete: { apres: defenses(15), oe: [13.5, -6, 5.4] }, crin: { l0: 10, l1: 16 }, col: { corps: "#272019", crin: "#0e0a08" } }) : SANGLIER, o)));
   S_.def("ours", o => quadrupede(bete(OURS, o)));
+  S_.def("ours-criniere", o => quadrupede(bete(OURS_CRIN, o)));
   S_.def("cerf", o => quadrupede(bete(CERF, o)));
   S_.def("lynx", o => quadrupede(bete(LYNX, o)));
   S_.def("crapaud", crapaud);

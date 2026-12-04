@@ -35,7 +35,9 @@ VG.main = (() => {
       case "charge": return { decor: "bataille", acteurs: [h(), pnj("varek", { u: .72 }), pnj("capitaine", { u: .87, i: 2, plan: 0, k: .9 })] };
       case "verdict": case "grace": return { decor: sc.lieu === "fort" || (sc.prev && sc.prev.lieu === "fort") ? "fort" : "bataille", acteurs: [h(), pnj("varek", { u: .64, st: { chute: .42 } })] };
       case "orsan": case "conseil": return { decor: "guilde", nuit: false, acteurs: [h()].concat(orsanAbsent() && !destitue() ? [pnj("guilde")] : [pnj("orsan")]) };
-      case "convoc": case "confront": case "verite": case "fauxCircule": case "accuser": case "role": case "achat": case "verif": case "confier": case "piegeInfo": return { decor: "guilde", nuit: false, acteurs: [h(), pnj("guilde", { u: .76 })] };
+      case "confront": if (sc.k === "sergent") return { decor: "guilde", nuit: false, acteurs: [h(), pnj("hadric", { u: .76 })] }; // Hadric, en face de vous
+      // falls through
+      case "convoc": case "verite": case "fauxCircule": case "accuser": case "role": case "achat": case "verif": case "confier": case "piegeInfo": return { decor: "guilde", nuit: false, acteurs: [h(), pnj("guilde", { u: .76 })] };
       case "atelier": case "convoiScene": return { decor: "forge", nuit: false, acteurs: [h({ u: .26 }), pnj("ivan", { u: .68 })] };
       case "herbo": return { decor: "herbo", nuit: false, acteurs: [h({ u: .26 }), pnj("hilda", { u: .68 })] };
       case "boutique": return { decor: "auberge", acteurs: [h({ u: .26 }), pnj("odile", { u: .7 })] };
