@@ -2674,5 +2674,6 @@ if(a==="orig-acad"||a==="orig-aven"){ S=nouvellePartie(a.slice(5)); S.tuto=false
 // v0.9.6.2 · Noms populaires : plus aucune créature ni figure ordinaire ne porte le nom des Failles (Ours dominant, Lynx des corniches, Ogre brise-pierre, Traqueur silencieux, Chimère de mauvais augure, Errant sans bannière, armurier venu d'on ne sait où). Sur la carte, « les confins » et leur « ? ». Identifiants internes inchangés.
 // v0.9.6.3 · Rencontre nocturne avant l'aube, témoins présents au village, captivité nommée, confiance d'Orsan selon les faits, adjoint détenu hors de la colonne, charge au bouclier après le coup, combattants secondaires, reddition (capturer, laisser fuir, achever), avantages du titre, prison de la Guilde, Ysolde chez Varek.
 // v0.9.6.4 · Portraits validés de onze personnages, affichés à chaque interaction avec un personnage nommé (écrans d'issue compris) ; Ilva devient Hilda dans les portraits ; Mathurin et Hadric nommés ; Ours à crinière ; Varek le vengeur et Varek le sanguinaire ; Ysolde n'est plus « une vieille dame ».
-const MOTEUR_VERSION="v0.9.6.4";
+// v0.9.6.5 · (en cours) Banc graphique : définition de la toile, combat en paysage, caméras de combat, fluidité, portraits dans les notifications, lieux de la carte, antre de nuit, parade, sprites.
+const MOTEUR_VERSION="v0.9.6.5";
 

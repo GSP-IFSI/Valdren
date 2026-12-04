@@ -132,7 +132,7 @@ VG.carte = (() => {
     // pistes secondaires
     ui.el("carte-pistes").innerHTML = lieux.filter(l => !l.pin).map(l => { const k = PISTES.find(q => q[0].test(l.titre)); return `<button class="piste${sel === l.cle ? " actif" : ""}" data-lieu="${escA(l.cle)}">${ic(k ? k[1] : "oeil")}<span>${esc(l.titre)}</span></button>`; }).join("");
     // alertes
-    ui.el("carte-alertes").innerHTML = alertes.map(a => `<div class="alerte" data-ui="alerte">${a.innerHTML}</div>`).join("");
+    ui.el("carte-alertes").innerHTML = alertes.map(a => `<div class="alerte${/gold|--mid/.test(a.getAttribute("style") || "") ? " or" : ""}" data-ui="alerte"><div class="al-t">${a.innerHTML}</div></div>`).join("");
     // feuille du lieu choisi
     if (sel) { const L = lieux.find(l => l.cle === sel); const h = L.els.map(e => { const c = e.cloneNode(true); if (L.cle === "village") grouper(c); return c.outerHTML; }).join(""); ui.panneau(h, { garder: o.garder && rendre.dernier === sel, ton: { village: "gold", crete: "", fort: "", bois: "ok", moulin: "night" }[sel] || "" }); rendre.dernier = sel; }
     else { ui.cacherPortrait(); rendre.dernier = null; }

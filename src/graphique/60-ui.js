@@ -2,6 +2,8 @@
 VG.ui = (() => {
   const { clamp } = VG.u, el = id => document.getElementById(id), ic = n => `<svg class="ic"><use href="#i-${n}"/></svg>`;
   let jeu, modeCourant = "titre", vuLog = 0, cartoucheT = 0;
+  // E-06 : écart entre le portrait et les alertes (px CSS) ; en deçà de cette largeur, les alertes passent au-dessus et le portrait descend.
+  const ESPACE_PORTRAIT = 10, LARGEUR_MIN_ALERTE = 200;
 
   function init() { jeu = el("jeu"); format(); addEventListener("resize", () => { clearTimeout(init.t); init.t = setTimeout(() => { format(); const f = document.activeElement; if (f && f.matches && f.matches("input,textarea")) return; if (VG.main.enJeu) VG.main.rendre({ garder: true }); else VG.main.versTitre(); }, 120); }); }
   // Format d'écran : portrait (téléphone tenu droit), paysage ; « bas » = paysage de faible hauteur (téléphone couché).
@@ -29,16 +31,24 @@ VG.ui = (() => {
     if (o.garder) In.scrollTop = y; else { In.scrollTop = 0; P.classList.remove("entre"); void P.offsetWidth; P.classList.add("entre"); }
     return In; }
   function hisser(racine) { const p = racine && racine.querySelector(".withp .portrait"), img = p && p.querySelector("img"), box = el("portrait");
-    if (!img) { box.classList.remove("vu"); return; }
+    if (!img) { box.classList.remove("vu"); degager(null); return; }
     p.parentNode.classList.add("hisse"); const lib = (p.querySelector("span") || {}).textContent || "";
     if (box.dataset.src !== img.src) { box.innerHTML = `<div class="cadre"><img alt="${escA(img.alt || "")}" src="${img.src}">${lib ? `<span class="humeur">${esc(lib)}</span>` : ""}</div>`; box.dataset.src = img.src; }
     else { const h = box.querySelector(".humeur"); if (h) h.textContent = lib; }
-    placerPortrait(); box.classList.add("vu"); }
+    box.classList.add("vu"); placerPortrait(); }
   function placerPortrait() { const box = el("portrait"), st = box.style, hudH = el("hud").getBoundingClientRect().height;
     if (modeCourant === "combat") { st.display = "none"; return; } st.display = "";
     if (portrait()) { const t = Math.min(innerWidth * .3, innerHeight * .17, 150); st.width = t + "px"; st.right = "12px"; st.left = "auto"; st.top = hudH + 6 + "px"; }
-    else { const pr = el("panneau").getBoundingClientRect(), t = clamp(innerWidth * .15, 110, 200); st.width = t + "px"; st.left = "auto"; st.right = innerWidth - pr.left + 16 + "px"; st.top = hudH + 14 + "px"; } }
-  function cacherPortrait() { el("portrait").classList.remove("vu"); }
+    else { const pr = el("panneau").getBoundingClientRect(), t = clamp(innerWidth * .15, 110, 200); st.width = t + "px"; st.left = "auto"; st.right = innerWidth - pr.left + 16 + "px"; st.top = hudH + 14 + "px";
+      // E-06 : les alertes de la carte et les notifications restent à gauche du portrait ; s'il n'y a pas la place, le portrait descend sous les alertes
+      const g = degager(box.classList.contains("vu") ? pr.left - 16 - t : null); if (g) st.top = g + "px"; } }
+  // gauche : bord gauche du portrait en pixels CSS (null = pas de portrait). Renvoie la hauteur sous laquelle poser le portrait, si les alertes ne tiennent pas à côté.
+  function degager(gauche) { const al = el("carte-alertes"), to = el("toasts"); al.style.maxWidth = ""; to.style.width = "";
+    if (gauche == null || portrait()) return 0;
+    const dispo = gauche - al.getBoundingClientRect().left - ESPACE_PORTRAIT;
+    if (dispo >= LARGEUR_MIN_ALERTE) { al.style.maxWidth = dispo + "px"; if (getComputedStyle(to).transform === "none") to.style.width = Math.min(440, dispo) + "px"; return 0; }
+    const bas = jeu.classList.contains("m-carte") && al.children.length ? al.getBoundingClientRect().bottom : 0; return bas ? bas + ESPACE_PORTRAIT : 0; }
+  function cacherPortrait() { el("portrait").classList.remove("vu"); degager(null); }
 
   // Nom du lieu, affiché quelques secondes quand le décor change.
   function cartouche(nom, sous) { const c = el("cartouche"); if (!nom) { c.classList.remove("vu"); return; } c.innerHTML = `<div class="lieu-s">${esc(sous || "")}</div><div class="lieu-n">${esc(nom)}</div>`; c.classList.add("vu"); clearTimeout(cartoucheT); cartoucheT = setTimeout(() => c.classList.remove("vu"), 3600); }
