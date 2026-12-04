@@ -65,6 +65,8 @@ Toutes les valeurs de `VG.K` sont commentées une à une dans `src/graphique/00-
 
 **Après correction**, les tailles ont été remesurées (combat avec coup désespéré et fuite ; carte) : plus aucune commande de combat ni aucun repère sous 40 px ; en combat, seules les pastilles d'état restent sous 11 px (9,9 px, comme en v0.9.6.4). Contrôlé à l'image à 844×390 et 640×360 : tout tient dans les deux bandes. Les repères ne masquent aucune épingle : chaque épingle et chaque piste reste touchable en son centre.
 
+**Seconde partie, sur la version finale** (même test, même graine ; les gestes diffèrent puisque la mise en page a changé) : 1 093 gestes, jusqu'au bilan « Varek vous doit la vie » (après le jour 35), 21 types de scènes traversés, **aucune erreur de page, aucune commande hors de l'écran, aucun blocage**. Il ne reste sous 40 px que les cibles de la v0.9.6.4 du tableau ci-dessus (volets, menu de la carte, confins, fermer le lieu, pièces à conviction) ; plus petit texte 9,6 px (légendes des épingles de la carte, v0.9.6.4), 9,9 px en combat (pastilles d'état).
+
 **Chauffe** : elle ne se mesure pas dans ce banc (rendu logiciel, sans processeur graphique). À contrôler sur un vrai téléphone.
 
 ## Tests passés
@@ -73,7 +75,9 @@ Toutes les valeurs de `VG.K` sont commentées une à une dans `src/graphique/00-
 - `tests/singe.py` : 24 parties aléatoires sans erreur après chaque lot.
 - `tests/captures.py` : captures avant (v0.9.6.4) et après (v0.9.6.5) sur 844×390 (DPR 2 et 3), 640×360, 1280×720, 1440×900 et 1920×1080. Planches avant/après dans `docs/captures/` : `tel-844x390-combats.jpg`, `tel-844x390-recit.jpg`, `pc-1280x720-combats.jpg`, `pc-1280x720-recit.jpg`.
 - `tests/reprise.py` : reprise en plein combat, quatre types de combat, trois contrôles chacun.
-- `tests/partie-tel.py` : partie complète au doigt (voir les relevés).
+- `tests/partie-tel.py` : deux parties complètes au doigt, avant et après la correction des cibles (voir les relevés).
+- `tests/portraits.py` : 67 portraits, aucun problème.
+- Sur la version finale : `tests/singe.py` (24 parties, aucune erreur), `tests/reprise.py` (tout passe), `tests/portraits.py`, `tests/partie-tel.py`.
 
 ## À signaler
 
@@ -88,4 +92,5 @@ Toutes les valeurs de `VG.K` sont commentées une à une dans `src/graphique/00-
 9. **Coquille existante** : le bouton de changement d'arme écrit « Passer à la épée » (au lieu de « à l'épée »). Présent en v0.9.6.4, non corrigé (hors feuille).
 10. **Icône** : `icons/icon-192.png` est cherchée à côté du HTML (icône d'application, attendue au déploiement). Déjà le cas en v0.9.6.4.
 11. **H-10** : l'audit relève des contradictions de fond avec le V1-01 (branche « silence » d'Orsan, cause « rations des recrues », profil sanguinaire). Détail et synthèse dans `docs/audit-H10.md`.
-12. **Version** : v0.9.6.5 est le numéro proposé par la feuille ; la ligne de journal au-dessus de `MOTEUR_VERSION` est rédigée, à renuméroter si GSP en décide autrement.
+12. **Notification sur l'écran de bilan** : une notification arrivée juste avant la fin (par exemple « Une nuit à l'auberge du Gué ») passe quelques secondes par-dessus le titre du bilan. La position des notifications hors récit et hors carte est celle de la v0.9.6.4 (E-06 ne visait que la carte et le récit).
+13. **Version** : v0.9.6.5 est le numéro proposé par la feuille ; la ligne de journal au-dessus de `MOTEUR_VERSION` est rédigée, à renuméroter si GSP en décide autrement.
