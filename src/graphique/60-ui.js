@@ -57,7 +57,7 @@ VG.ui = (() => {
   function zone(m, o = {}) { const W = innerWidth, H = innerHeight, hudH = modeCourant === "titre" || modeCourant === "origine" ? 0 : el("hud").getBoundingClientRect().height;
     if (m === "plein") return { x: 0, y: 0, w: W, h: H };
     if (m === "combat") { const d = el("c-duel").getBoundingClientRect(), b = el("c-bas").getBoundingClientRect();
-      if (jeu.classList.contains("f-bas")) return { x: 0, y: d.bottom - 6, w: Math.max(200, b.left), h: H - d.bottom + 6 };
+      if (jeu.classList.contains("f-bas")) return { x: 0, y: d.bottom + 2, w: W, h: Math.max(120, b.top - d.bottom - 4) };
       return { x: 0, y: d.bottom - 4, w: W, h: Math.max(120, b.top - d.bottom + 10) }; }
     if (m === "carte" && !o.lieu) return { x: 0, y: hudH, w: W, h: H - hudH };
     if (portrait()) { const k = m === "carte" ? .43 : .4; return { x: 0, y: m === "carte" ? hudH : 0, w: W, h: H * k + 16 - (m === "carte" ? hudH : 0) }; }

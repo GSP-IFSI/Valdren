@@ -1,7 +1,8 @@
 # Captures de contrôle visuel (G-01) : mêmes scènes, plusieurs écrans, pour comparer avant / après.
 #   python3 tests/captures.py dist/valdren-<version>.html captures/apres [vues] [scènes]
-#   vues : liste séparée par des virgules parmi tel2, tel3, ordi, hd (par défaut : toutes)
+#   vues : liste séparée par des virgules parmi tel2, tel3, ordi, hd, tel169, pc (par défaut : les quatre premières)
 #   scènes : filtre facultatif (sous-chaîne du nom de scène)
+# Variable QUALITE=fixe : coupe la qualité adaptative (comparaison de la définition seule).
 # Écrit aussi mesures.json : définition de la toile et temps d'image (médiane, 95e centile) par scène.
 import asyncio, json, os, sys, pathlib
 from playwright.async_api import async_playwright
@@ -9,9 +10,10 @@ URL = pathlib.Path(sys.argv[1]).resolve().as_uri()
 OUT = (sys.argv[2] if len(sys.argv) > 2 else "captures").rstrip("/") + "/"
 os.makedirs(OUT, exist_ok=True)
 CHROME = os.environ.get("CHROME") or ("/usr/bin/google-chrome" if os.path.exists("/usr/bin/google-chrome") else None)
-VUES = {"tel2": (844, 390, 2), "tel3": (844, 390, 3), "ordi": (1440, 900, 2), "hd": (1920, 1080, 1)}
-CHOIX = sys.argv[3].split(",") if len(sys.argv) > 3 and sys.argv[3] else list(VUES)
+VUES = {"tel2": (844, 390, 2), "tel3": (844, 390, 3), "ordi": (1440, 900, 2), "hd": (1920, 1080, 1), "tel169": (640, 360, 3), "pc": (1280, 720, 1)}
+CHOIX = sys.argv[3].split(",") if len(sys.argv) > 3 and sys.argv[3] else ["tel2", "tel3", "ordi", "hd"]
 FILTRE = sys.argv[4] if len(sys.argv) > 4 else ""
+QUALITE = os.environ.get("QUALITE", "auto")  # QUALITE=fixe : pas de qualité adaptative
 
 # (nom, code à exécuter, attente en ms). Les combats passent par les fonctions du moteur.
 PREP = "S.niv=Math.max(S.niv,24); S.pv=pvMax(); S.moment=0; S.lieu='village';"
@@ -29,6 +31,7 @@ SCENES = [
     ("14-combat-morghal", "S.moment=1; morghal()", 2600),
     ("15-combat-rival", "S.moment=1; duel()", 2600),
     ("16-combat-groupe", "raid()", 2600),
+    ("17-combat-choix", "engager('eveille'); S.scene.c.choix='recule'", 2600),
 ]
 
 
@@ -68,6 +71,9 @@ async def main():
             await pg.goto(URL)
             await pg.wait_for_timeout(1000)
             await pg.evaluate("()=>{ localStorage.clear(); }")
+            if QUALITE != "auto":  # qualité figée : on compare la définition sans l'adaptation (le rendu logiciel de ce banc est lent)
+                await pg.evaluate(f"()=>{{ localStorage.setItem('valdren-graphique-reglages', JSON.stringify({{qualite:'{QUALITE}'}})); }}")
+                await pg.reload(); await pg.wait_for_timeout(1000)
             await pg.click('#t-btns [data-ui="nouvelle"]')
             await pg.wait_for_timeout(500)
             await pg.click('[data-a="orig-acad"]')

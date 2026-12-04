@@ -5,19 +5,34 @@ VG.scene = (() => {
   let B = null, cleB = "", prev = null, fondu = 0;
   let acteurs = [], fx = [], t0 = performance.now(), dernier = t0, temps = 0;
   let par = 0, parCible = 0, secousse = 0, eclairA = 0, eclairCol = "#fff", zoom = 0;
-  let lent = [], enPause = false, surImage = null;
+  let enPause = false, surImage = null;
 
   function init() { cv = document.getElementById("toile"); ctx = cv.getContext("2d");
     addEventListener("pointermove", e => { if (e.pointerType === "mouse") parCible = clamp((e.clientX / innerWidth - .5) * 2, -1, 1); }, { passive: true });
     document.addEventListener("visibilitychange", () => { enPause = document.hidden; dernier = performance.now(); });
     requestAnimationFrame(boucle); }
 
-  function taille() { cssW = innerWidth; cssH = innerHeight; const dpr = Math.min(2, devicePixelRatio || 1); ratio = dpr * qual;
-    ratio = Math.min(ratio, Math.sqrt(2.4e6 / Math.max(1, cssW * cssH))); ratio = Math.max(.5, ratio);
+  // G-02 : définition de la toile. Plafond de pixels plus haut sur ordinateur que sur téléphone ; la qualité adaptative
+  // (qual) baisse quand les images ralentissent et remonte quand elles redeviennent rapides.
+  const K = VG.K, tactile = typeof matchMedia !== "undefined" && matchMedia("(pointer: coarse)").matches;
+  const plafond = () => tactile ? K.TOILE_MPX_TEL : K.TOILE_MPX_ORDI;
+  function taille() { cssW = innerWidth; cssH = innerHeight; const dpr = Math.min(K.TOILE_DPR_MAX, devicePixelRatio || 1); ratio = dpr * qual;
+    ratio = Math.min(ratio, Math.sqrt(plafond() / Math.max(1, cssW * cssH))); ratio = Math.max(K.TOILE_RATIO_MIN, ratio);
     W = Math.round(cssW * ratio); H = Math.round(cssH * ratio); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; } }
+  // mesure : intervalles entre images sur une fenêtre ; décision sur la médiane (insensible aux à-coups isolés, comme la construction d'un décor)
+  let mesure = [], dernierChangement = -1e9, derniereHausse = -1e9, attente = K.QUALITE_ATTENTE;
+  function qualite(dt) { if (VG.reglages.get("qualite") !== "auto") return; mesure.push(dt * 1000); if (mesure.length < K.QUALITE_FENETRE) return;
+    const m = mesure.sort((a, b) => a - b)[mesure.length >> 1]; mesure = [];
+    if (temps - dernierChangement < attente || fondu > 0 || (VG.combat && VG.combat.actif())) return;
+    let q = qual;
+    if (m > K.IMAGE_LENTE_MS && qual > K.QUALITE_MIN) { q = Math.max(K.QUALITE_MIN, qual * K.QUALITE_BAISSE); if (temps - derniereHausse < K.QUALITE_RECHUTE) attente = Math.min(K.QUALITE_ATTENTE_MAX, attente * 2); }
+    else if (m < K.IMAGE_VIVE_MS && qual < 1) { q = Math.min(1, qual * K.QUALITE_HAUSSE); derniereHausse = temps; }
+    if (q === qual) return; qual = q; dernierChangement = temps; reconstruire(); }
+  // reconstruit le décor courant à la nouvelle définition (avec un fondu), sans toucher au reste de l'interface
+  let dernier$ = null; function reconstruire() { if (!dernier$) return; cleB = ""; montrer(dernier$.cle, Object.assign({}, dernier$.o, { acteurs: undefined })); }
 
   // zone : fenêtre utile en pixels CSS {x,y,w,h}. Reconstruit le décor s'il change (clé, nuit, fenêtre).
-  function montrer(cle, o = {}) { taille(); const z = o.zone || { x: 0, y: 0, w: cssW, h: cssH };
+  function montrer(cle, o = {}) { taille(); dernier$ = { cle, o }; const z = o.zone || { x: 0, y: 0, w: cssW, h: cssH };
     const safe = { x: z.x * ratio, y: z.y * ratio, w: Math.max(40, z.w * ratio), h: Math.max(40, z.h * ratio) };
     const sig = [cle, o.nuit ? 1 : 0, W, H, Math.round(safe.x), Math.round(safe.y), Math.round(safe.w), Math.round(safe.h), o.var || ""].join("|");
     if (sig !== cleB) { if (B && ctx && o.fondu !== false) { prev = prev || G.mk(W, H); if (prev.width !== W || prev.height !== H) { prev.width = W; prev.height = H; } const px = prev.getContext("2d"); px.clearRect(0, 0, W, H); try { px.drawImage(cv, 0, 0, W, H); fondu = 1; } catch (e) { fondu = 0; } }
@@ -80,8 +95,7 @@ VG.scene = (() => {
   // ---------- boucle ----------
   function boucle(now) { requestAnimationFrame(boucle); if (enPause || !B) { dernier = now; return; }
     const dt = Math.min(.05, (now - dernier) / 1000); dernier = now; temps += dt;
-    // qualité adaptative : si la machine peine, on réduit la définition de la toile
-    lent.push(dt); if (lent.length > 90) { const m = lent.reduce((a, b) => a + b, 0) / lent.length; lent = []; if (m > .03 && qual > .55 && VG.reglages.get("qualite") === "auto") { qual *= .8; cleB = ""; if (VG.ui && VG.ui.rafraichirScene) VG.ui.rafraichirScene(); } }
+    qualite(dt);
     par += ((VG.reglages.get("mouvement") ? parCible + Math.sin(temps * .18) * .35 : 0) - par) * Math.min(1, dt * 2.5);
     secousse *= Math.pow(.0009, dt); eclairA *= Math.pow(.002, dt); zoom *= Math.pow(.004, dt);
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over"; ctx.clearRect(0, 0, W, H);

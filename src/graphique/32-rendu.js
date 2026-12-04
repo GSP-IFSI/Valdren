@@ -34,7 +34,8 @@ VG.rendu = (() => {
     // liseré
     const y2 = b.c2.getContext("2d"); y2.setTransform(1, 0, 0, 1, 0, 0); y2.globalCompositeOperation = "source-over"; y2.clearRect(0, 0, b.c2.width, b.c2.height); y2.drawImage(b.c, 0, 0);
     y2.globalCompositeOperation = "source-in"; y2.fillStyle = rgba(lum.col, .62); y2.fillRect(0, 0, w, h);
-    const px = Math.round(a.x - w / 2), py = Math.round(a.y - pied), d = Math.max(1, ech * .62);
+    // G-03 : au repos, le personnage est calé sur le pixel (net) ; en mouvement, il glisse au sous-pixel (sans saccade)
+    const mv = a.dx || a.dy, px = mv ? a.x - w / 2 : Math.round(a.x - w / 2), py = mv ? a.y - pied : Math.round(a.y - pied), d = Math.max(1, ech * .62);
     ctx.save(); ctx.globalAlpha = clamp(a.alpha == null ? 1 : a.alpha, 0, 1);
     if (a.ombre !== false) { ctx.fillStyle = G.rad(ctx, 0, 0, 0, 1, [[0, "rgba(0,0,0,.5)"], [1, "rgba(0,0,0,0)"]]); ctx.save(); ctx.translate(a.x0 == null ? a.x : a.x0, a.y0 == null ? a.y : a.y0); ctx.scale((a.larg || 160) * ech * (a.ombreK || .3), ech * 7); ctx.fillRect(-1, -1, 2, 2); ctx.restore(); }
     ctx.drawImage(b.c2, 0, 0, w, h, px + lum.dir * d, py - d * .6, w, h);

@@ -335,11 +335,33 @@ table.cmp td{padding:6px 12px 6px 0;border-top:1px solid var(--line);white-space
 .f-portrait .cmd-s{grid-template-columns:1fr 1fr}.f-portrait .cmd-s.seul{grid-template-columns:1fr}
 .f-portrait .cmd{min-height:56px}.f-portrait .cmd.s{min-height:42px}
 .f-portrait .cmd-p.n3 .cmd{padding:30px 6px 7px;text-align:center;align-items:center}.f-portrait .cmd-p.n3 .cmd .ic{left:50%;top:7px;margin:0 0 0 -11px;width:22px;height:22px}.f-portrait .cmd-p.n3 .cmd .d{display:none}
-/* téléphone couché : commandes en colonne à droite */
-.f-bas #c-bas{left:auto;right:0;top:calc(var(--hud) + var(--sat) + 60px);bottom:0;transform:none;width:min(46%,380px);justify-content:flex-end;padding:0 max(8px,var(--sar)) max(6px,var(--sab)) 0}
-.f-bas #c-cmd{overflow-y:auto;min-height:0;padding:7px}.f-bas .cmd-p{grid-template-columns:1fr 1fr}.f-bas .cmd-s{grid-template-columns:1fr 1fr}
-.f-bas .cmd{min-height:44px;padding:6px 8px 6px 38px}.f-bas .cmd .ic{width:22px;height:22px;margin-top:-11px}.f-bas .cmd .d{-webkit-line-clamp:1}
-.f-bas #c-journal{max-height:3.2em;font-size:.8rem}
-.f-bas #c-lecture{right:auto;left:max(10px,var(--sal));align-items:flex-start;top:calc(var(--hud) + var(--sat) + 78px);max-width:40%}.f-bas #c-lecture .note{text-align:left}
-.f-bas #c-duel{grid-template-columns:1fr auto 1fr}.f-bas .plaque{padding:5px 10px;gap:3px}.f-bas .tour{width:36px;height:36px}.f-bas .tour span{display:none}
-
+/* téléphone couché (E-05) : la scène occupe toute la largeur. En haut, les deux plaques et, entre elles, ce que prépare
+   l'adversaire ; en bas, le journal à gauche et les commandes à droite. Le HUD se réduit au menu (et à la caméra). */
+.f-bas.m-combat{--rsv:46px}
+.f-bas.m-combat #hud{height:auto;padding-top:max(6px,var(--sat));background:none;pointer-events:none;gap:6px;justify-content:flex-end}
+.f-bas.m-combat #hud>*{display:none}
+.f-bas.m-combat #hud>[data-ui=menu],.f-bas.m-combat #hud>.hud-cam{display:inline-flex;pointer-events:auto;width:36px;height:36px}
+.f-bas #c-duel{top:max(6px,var(--sat));left:max(8px,var(--sal));right:calc(max(8px,var(--sar)) + var(--rsv));grid-template-columns:1fr auto 1fr;gap:7px;max-width:none;align-items:stretch}
+.f-bas .plaque{padding:4px 9px;gap:2px;border-radius:10px;justify-content:center}
+.f-bas .p-nom b{font-size:.86rem}.f-bas .p-nom .pill{font-size:.58rem;padding:0 6px;flex:none}.f-bas .p-arme{display:none}
+.f-bas .plaque .jauge{height:7px}.f-bas .p-bas{min-height:0;font-size:.68rem;gap:5px;flex-wrap:nowrap}.f-bas .p-bas .mono{flex:none;white-space:nowrap}
+.f-bas .p-etats{flex-wrap:nowrap;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}.f-bas .p-etats .pill{font-size:.54rem;padding:0 5px;flex:none}
+.c-centre{display:flex;flex-direction:column;justify-content:center;gap:2px;min-width:0;max-width:31vw;pointer-events:none}
+.c-tour{font-family:var(--mono);font-size:.56rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);text-align:center;line-height:1;text-shadow:0 1px 4px #000}.c-tour b{color:var(--gold);font-weight:500;font-size:.7rem}
+.c-centre .bulle{padding:3px 8px 3px 6px;gap:6px;border-radius:10px;min-width:0}.c-centre .bulle .ic{width:20px;height:20px}
+.c-centre .bulle b{font-size:.76rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.c-centre .bulle span{font-size:.62rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.c-centre .bulle>div{min-width:0}
+.c-centre .note{font-size:.62rem;line-height:1.25;color:#c9d2cb;background:rgba(10,15,13,.85);border:1px dashed var(--line2);border-radius:8px;padding:3px 7px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.c-centre .note span+span{display:none}.c-centre .note b{color:var(--mid)}.c-centre .bulle+.note{display:none}
+.f-bas #c-lecture{display:none}
+.f-bas #c-bas{left:0;right:0;bottom:0;transform:none;width:auto;flex-direction:row;align-items:flex-end;gap:7px;padding:0 max(8px,var(--sar)) max(6px,var(--sab)) max(8px,var(--sal))}
+.f-bas #c-journal{flex:1 1 0;min-width:0;align-self:stretch;contain:size;min-height:58px;max-height:none;font-size:.74rem;line-height:1.32;padding:5px 9px;justify-content:flex-start}
+#c-journal.deborde{-webkit-mask-image:linear-gradient(transparent,#000 1.25em);mask-image:linear-gradient(transparent,#000 1.25em)}
+.f-bas #c-cmd{flex:0 1 64%;min-width:0;padding:5px;gap:5px;border-radius:14px;flex-direction:column-reverse;overflow:visible}
+.f-bas .cmd-p{grid-template-columns:repeat(4,1fr);gap:5px}.f-bas .cmd-p.n3{grid-template-columns:repeat(3,1fr)}.f-bas .cmd-p.n2{grid-template-columns:repeat(2,1fr)}.f-bas .cmd-p.n1{grid-template-columns:1fr}
+.f-bas .cmd{min-height:44px;padding:4px 6px 4px 31px;border-radius:10px}.f-bas .cmd .ic{left:7px;width:20px;height:20px;margin-top:-10px}
+.f-bas .cmd .t{font-size:.82rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.f-bas .cmd .d{font-size:.62rem;line-height:1.2;-webkit-line-clamp:1}.f-bas .cmd .c{top:2px;right:5px;font-size:.54rem}
+.f-bas .cmd-s{grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:5px}
+.f-bas .cmd.s{min-height:36px;padding:3px 6px 3px 27px}.f-bas .cmd.s .d{display:none}.f-bas .cmd.s .t{font-size:.76rem;padding-right:0}.f-bas .cmd.s .c{position:static;font-size:.54rem;line-height:1}.f-bas .cmd.s .ic{left:7px;width:16px;height:16px;margin-top:-8px}
+.f-bas .cmd-s.seul{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.f-bas .cmd.choix{min-height:58px;padding:5px 8px 5px 31px}.f-bas .cmd.choix .t{white-space:normal}.f-bas .cmd.choix .c{position:static;text-align:left}.f-bas .cmd.choix .d{display:-webkit-box;-webkit-line-clamp:3}
+/* très petit téléphone couché (640×360) : l'icône passe au-dessus du titre, la description disparaît, le titre reste entier */
+@media (max-width:720px){.f-bas .cmd.p:not(.choix){padding:21px 3px 4px;text-align:center;align-items:center}.f-bas .cmd.p:not(.choix) .ic{left:50%;top:4px;margin:0 0 0 -8px;width:16px;height:16px}.f-bas .cmd.p:not(.choix) .d{display:none}.f-bas .cmd.p:not(.choix) .t{font-size:.78rem}}

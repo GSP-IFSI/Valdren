@@ -39,7 +39,7 @@ VG.combat = (() => {
   function spriteAllie(a) { const n = a.nom.toLowerCase(); if (/meute/.test(n)) return ["loup", "loup"]; if (/loup/.test(n)) return ["loup"]; if (/ours/.test(n)) return ["ours"]; if (/séléna/.test(n)) return ["selena"]; if (/kael/.test(n)) return ["kael"]; if (/orsan/.test(n)) return ["orsan"]; if (/escouade|garnison|milice/.test(n)) return ["guilde", "guilde-lance"]; return [a.h ? "guilde" : "loup"]; }
 
   // ---------- entrée en combat ----------
-  function entrer(c) { courant = c; aff = { h: S.pv, e: c.pv }; joue = false; accel = false; journal = c.lignes.slice();
+  function entrer(c) { courant = c; aff = { h: S.pv, e: c.pv }; joue = false; accel = false; journal = c.lignes.slice(); zoneC = null;
     const es = spritesEnnemi(c), L = [], h = spriteHeros(); let ia = 0;
     c.allies.slice(0, 4).forEach((a, i) => spriteAllie(a).forEach((nom, j) => { if (ia >= 4) return; L.push({ nom, cle: "allie" + i + "-" + j, opts: { seed: 10 + ia }, u: .13 - ia * .055 + (ia % 2 ? .02 : 0), sens: 1, k: 1, plan: -2 - ia, yDec: -1.2 - (ia % 2) * 1.2, allie: i }); ia++; }));
     L.push({ nom: h.nom, cle: "heros", opts: h.opts, u: ia ? .3 : .26, sens: 1, plan: 2, k: 1.25 });
@@ -50,7 +50,13 @@ VG.combat = (() => {
     [heros, enn].concat(allies, figurants).forEach(a => { a.dx = 0; a.dy = 0; a.st = {}; });
     posture(c); VG.son.ambiance(c.kind === "dragon" ? "antre" : c.kind === "assaut" || c.kind === "raid" ? "bataille" : S.moment ? "nuit" : "dehors");
     if (c.tour === 0 && !c.vu) { c.vu = true; annonceDuel(c); } }
-  function cadrer() { const c = courant; if (!c) return; VG.scene.montrer(decorPour(c), { nuit: S.moment === 1, zone: VG.ui.zone("combat") }); SC().placer(); }
+  // Zone de la scène en combat : ce que les plaques, le journal et les commandes laissent libre. Elle ne change pendant un combat que si
+  // l'interface empiète dessus (on la réduit aussitôt) ou si elle libère beaucoup de place : on évite de repeindre le décor à chaque tour.
+  let zoneC = null, zoneSig = "";
+  function cadrer() { const c = courant; if (!c) return; let z = VG.ui.zone("combat"); const sig = innerWidth + "x" + innerHeight;
+    if (zoneC && zoneSig === sig) { const empiete = z.y > zoneC.y + 2 || z.y + z.h < zoneC.y + zoneC.h - 2, gain = (z.h - zoneC.h) / innerHeight;
+      if (!empiete && gain < VG.K.ZONE_GAIN) z = zoneC; }
+    zoneC = z; zoneSig = sig; VG.scene.montrer(decorPour(c), { nuit: S.moment === 1, zone: z }); SC().placer(); }
   function annonceDuel(c) { const d = document.createElement("div"); d.className = "duel-annonce"; d.innerHTML = `<span>${esc(lieuNom(c))}</span><b>${esc(c.nom)}</b><i>${c.kind === "morghal" ? "force inconnue" : "niveau " + c.niv}</i>`; VG.ui.el("combat-ui").appendChild(d); setTimeout(() => d.remove(), 2300);
     VG.son.jouer(c.kind === "dragon" || c.kind === "morghal" ? "rugir" : "annonce"); if (enn) { enn.dx = 26; anim(enn, "dx", 0, 700, easeOut); } }
   // posture durable de l'adversaire : ce qu'il prépare se voit sur son corps
@@ -67,17 +73,19 @@ VG.combat = (() => {
   const icone = a => ICONES[a] || (a.startsWith("fl-") ? "fleche" : a.startsWith("arme-") ? "echange" : "cible");
   const INTENT = { frappe: ["epee", "Coup direct"], lourd: ["lourd", "Coup lourd"], brise: ["brise", "Brise-garde"], feinte: ["masque", "Feinte"], garde: ["bouclier", "Garde fermée"] };
 
-  function rendre(o = {}) { const c = S.scene.c; if (c !== courant) entrer(c); const ui = VG.ui, dr = c.kind === "dragon";
+  function rendre(o = {}) { const c = S.scene.c; if (c !== courant) entrer(c); const ui = VG.ui, dr = c.kind === "dragon", bas = ui.el("jeu").classList.contains("f-bas");
     const tmp = document.createElement("div"); tmp.innerHTML = rCombat(); const boutons = [...tmp.querySelectorAll(".cbtns .act")], lect = tmp.querySelector(".intent"), pills = [...tmp.querySelectorAll(".head .row .pill")].slice(1);
     // les deux plaques
     const pm = pvMax(), etats = []; if (c.riposte) etats.push(`<span class="pill ok">riposte prête</span>`); if ((c.chg || 0) > 0) etats.push(`<span class="pill ember">charge ×${c.chg}</span>`); if (S.blessure) etats.push(`<span class="pill bad">blessé</span>`); if (persev()) etats.push(`<span class="pill mid">à bout · XP +${persev()} %</span>`);
     ui.el("c-duel").innerHTML = `<div class="plaque h"><div class="p-nom"><b>Vous</b><span class="pill">niv. ${S.niv}</span><span class="p-arme">${ARMES[S.arme].nom}</span></div><div class="jauge pv${S.pv / pm < .35 ? " bas" : ""}"><i id="c-pvh" style="width:${clamp(aff.h / pm, 0, 1) * 100}%"></i></div><div class="p-bas"><span class="mono" id="c-pvht">${Math.max(0, Math.round(aff.h))} / ${pm}</span><span class="p-etats">${etats.join("")}</span></div></div>
-      <div class="tour"><span>tour</span><b>${c.tour}</b></div>
+      ${bas ? `<div class="c-centre"><div class="c-tour">tour <b>${c.tour}</b></div>{{LECTURE}}</div>` : `<div class="tour"><span>tour</span><b>${c.tour}</b></div>`}
       <div class="plaque e"><div class="p-nom"><b>${esc(c.nom)}</b><span class="pill ember">${c.kind === "morghal" ? (morghalNomme() ? "≈ Varek" : "?") : "niv. " + c.niv}</span></div><div class="jauge foe"><i id="c-pve" style="width:${clamp(aff.e / c.pvMax, 0, 1) * 100}%"></i></div><div class="p-bas"><span class="mono" id="c-pvet">${Math.max(0, Math.round(aff.e))} / ${c.pvMax}</span><span class="p-etats">${pills.map(p => p.outerHTML).join("")}</span></div></div>`;
     // ce qu'il prépare
     let bulle = ""; if (!dr && c.pv > 0) { const vu = tellVisible(c), I = vu ? INTENT[c.intent] : null; bulle = `<div class="bulle ${vu ? "vu i-" + c.intent : "cache"}">${ic(I ? I[0] : "doute")}<div><b>${I ? I[1] : "Intention cachée"}</b><span>${vu ? "Réponse sûre : " + esc(PARADE[c.intent]) : "Observer révèle ses coups"}</span></div></div>`; }
     const extra = lect ? [...lect.children].filter((x, i) => dr || i >= 2).map(x => x.outerHTML).join("") : "";
-    ui.el("c-lecture").innerHTML = bulle + (extra ? `<div class="note${dr ? " dr" : ""}">${dr && lect ? lect.innerHTML : extra}</div>` : "");
+    // E-05 : en paysage téléphone, ce qu'il prépare se lit au centre de la bande haute, entre les deux plaques
+    const lecture = bulle + (extra ? `<div class="note${dr ? " dr" : ""}">${dr && lect ? lect.innerHTML : extra}</div>` : "");
+    if (bas) { const d = ui.el("c-duel"); d.innerHTML = d.innerHTML.replace("{{LECTURE}}", () => lecture); ui.el("c-lecture").innerHTML = ""; } else ui.el("c-lecture").innerHTML = lecture;
     // commandes
     const B = boutons.map(b => ({ a: b.dataset.a, k: b.dataset.a.slice(2), t: (b.querySelector(".t") || {}).textContent || "", d: (b.querySelector(".d") || {}).innerHTML || "", c: (b.querySelector(".c") || {}).textContent || "", off: b.disabled }));
     const coeur = ["att", "def", "esq", "obs"], princ = B.filter(b => coeur.includes(b.k)), autres = B.filter(b => !coeur.includes(b.k));
@@ -87,7 +95,8 @@ VG.combat = (() => {
     if (!o.sansJournal) ecrireJournal();
     if (!joue) posture(c);
     cadrer(); }
-  function ecrireJournal(n) { const J = VG.ui.el("c-journal"), L = n == null ? journal : journal.slice(0, n); J.innerHTML = L.map((l, i) => `<p class="${l[0] || "nar"}${i === L.length - 1 ? " dernier" : ""}">${esc(l[1])}</p>`).join(""); J.scrollTop = J.scrollHeight; }
+  // E-05 : le journal montre ses dernières lignes en entier ; s'il déborde, sa première ligne visible s'estompe au lieu d'être coupée net
+  function ecrireJournal(n) { const J = VG.ui.el("c-journal"), L = n == null ? journal : journal.slice(0, n); J.innerHTML = L.map((l, i) => `<p class="${l[0] || "nar"}${i === L.length - 1 ? " dernier" : ""}">${esc(l[1])}</p>`).join(""); J.scrollTop = J.scrollHeight; J.classList.toggle("deborde", J.scrollHeight > J.clientHeight + 2); }
   function jauges(c) { const pm = pvMax(), h = document.getElementById("c-pvh"), e = document.getElementById("c-pve"); if (!h || !e) return;
     h.style.width = clamp(aff.h / pm, 0, 1) * 100 + "%"; e.style.width = clamp(aff.e / c.pvMax, 0, 1) * 100 + "%"; h.parentNode.classList.toggle("bas", aff.h / pm < .35);
     document.getElementById("c-pvht").textContent = Math.max(0, Math.round(aff.h)) + " / " + pm; document.getElementById("c-pvet").textContent = Math.max(0, Math.round(aff.e)) + " / " + c.pvMax; }

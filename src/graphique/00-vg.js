@@ -42,6 +42,26 @@ VG.u = (() => {
   return { clamp, lerp, smooth, easeOut, easeIn, easeInOut, backOut, bell, TAU, hash, rng, noise1, fbm1, noise2, hex, rgba, mix, mixc, shade };
 })();
 
+// Valeurs réglables de la couche graphique (listées dans le compte rendu). Durées en secondes, tailles en pixels CSS.
+VG.K = {
+  // G-02 · définition de la toile
+  TOILE_MPX_ORDI: 5.2e6,   // plafond de pixels de la toile sur ordinateur : un écran Retina de 1440×900 est rendu à 2×
+  TOILE_MPX_TEL: 2.4e6,    // plafond sur téléphone et tablette (pointeur tactile) : celui de la v0.9.6.4, rien de plus lourd
+  TOILE_DPR_MAX: 2,        // densité d'écran maximale prise en compte
+  TOILE_RATIO_MIN: .5,     // définition plancher (pixels de toile par pixel CSS)
+  QUALITE_MIN: .55,        // la qualité adaptative ne descend pas sous cette part de la définition visée
+  QUALITE_BAISSE: .8,      // facteur appliqué quand les images ralentissent
+  QUALITE_HAUSSE: 1.15,    // facteur appliqué quand elles redeviennent rapides (jamais au-delà de 1)
+  IMAGE_LENTE_MS: 30,      // intervalle médian entre deux images au-delà duquel on baisse
+  IMAGE_VIVE_MS: 20,       // intervalle médian en deçà duquel on remonte
+  QUALITE_FENETRE: 90,     // nombre d'images par mesure
+  QUALITE_ATTENTE: 4,      // délai minimal entre deux changements ; doublé à chaque rechute (baisse peu après une hausse)
+  QUALITE_RECHUTE: 12,     // une baisse moins de 12 s après une hausse compte comme une rechute
+  QUALITE_ATTENTE_MAX: 120,
+  // E-05 · combat : la zone de la scène s'agrandit en cours de combat si l'interface libère au moins cette part de la hauteur
+  ZONE_GAIN: .06,
+};
+
 // Réglages du joueur (son, vitesse des combats, qualité), gardés à part de la sauvegarde du moteur.
 VG.reglages = (() => {
   const CLE = "valdren-graphique-reglages";
